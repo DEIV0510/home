@@ -11,6 +11,7 @@ import { fotosDe } from '../lib/fotos';
 import { precio, normalizar } from '../lib/formato';
 import { LINEA_PRINCIPAL } from '../lib/empresa';
 import { wa, mensajeQuiero, mensajeConsulta } from '../lib/mensajes';
+import { FOCO } from '../lib/seleccion';
 
 interface Props {
   p: Producto;
@@ -42,7 +43,7 @@ const etiqueta = (p.etiquetas ?? []).map((e) => ETIQUETAS[e]).join(' · ');
 >
   <div class="tarjeta__media">
     <button type="button" class="tarjeta__ver" data-visor={p.id} aria-label={`Ver ${fotos.length > 1 ? `las ${fotos.length} fotos` : 'la foto'}: ${p.nombre}`}>
-      <Foto foto={foto} alt={p.nombre} sizes="(min-width: 1024px) 380px, 80vw" />
+      <Foto foto={foto} alt={p.nombre} sizes="(min-width: 1024px) 380px, 80vw" foco={FOCO[p.id]} />
     </button>
     {
       fotos.length > 1 && (
@@ -51,18 +52,6 @@ const etiqueta = (p.etiquetas ?? []).map((e) => ETIQUETAS[e]).join(' · ');
         </span>
       )
     }
-    <a
-      class="tarjeta__consulta"
-      href={wa(LINEA_PRINCIPAL.internacional, consulta)}
-      target="_blank"
-      rel="noopener"
-      data-lineas
-      data-mensaje={consulta}
-      data-consulta
-      aria-label={`Consultar por WhatsApp: ${p.nombre}`}
-    >
-      <Icono nombre="whatsapp" />
-    </a>
   </div>
   <div class="tarjeta__cuerpo">
     <h4 class="tarjeta__nombre">{p.nombre}</h4>
@@ -72,6 +61,18 @@ const etiqueta = (p.etiquetas ?? []).map((e) => ETIQUETAS[e]).join(' · ');
       <a class="tarjeta__quiero" href={wa(LINEA_PRINCIPAL.internacional, quiero)} target="_blank" rel="noopener" data-quiero>
         <span>Quiero este</span>
         <Icono nombre="flecha" />
+      </a>
+      <a
+        class="tarjeta__consulta"
+        href={wa(LINEA_PRINCIPAL.internacional, consulta)}
+        target="_blank"
+        rel="noopener"
+        data-lineas
+        data-mensaje={consulta}
+        data-consulta
+        aria-label={`Consultar por WhatsApp: ${p.nombre}`}
+      >
+        <Icono nombre="whatsapp" />
       </a>
     </div>
   </div>
@@ -119,15 +120,14 @@ const etiqueta = (p.etiquetas ?? []).map((e) => ETIQUETAS[e]).join(' · ');
     line-height: 1;
     pointer-events: none;
   }
+  /* Consulta (elegir línea) en el pie, no sobre la foto: muchas fotos traen el nombre y el
+     precio impresos en las esquinas. */
   .tarjeta__consulta {
-    position: absolute;
-    top: 10px;
-    right: 10px;
     display: grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
-    background: rgb(245 241 233 / 0.94);
+    width: 46px;
+    height: 46px;
+    border: 1px solid var(--linea);
     color: var(--carbon);
     transition:
       background-color 0.3s var(--ease),
@@ -158,14 +158,18 @@ const etiqueta = (p.etiquetas ?? []).map((e) => ETIQUETAS[e]).join(' · ');
     font-size: 0.8125rem;
     letter-spacing: 0.04em;
   }
+  /* Pie: el precio arriba; debajo «Quiero este» a lo ancho y la consulta a su lado. */
   .tarjeta__pie {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    gap: 12px 8px;
     margin-top: auto;
-    padding-top: 12px;
+    padding-top: 14px;
     border-top: 1px solid var(--linea);
+  }
+  .tarjeta__pie .tarjeta__precio {
+    grid-column: 1 / -1;
   }
   /* Aire mínimo sobre la línea del pie aunque no sobre espacio. */
   .tarjeta__cuerpo > :nth-last-child(2) {
@@ -179,11 +183,12 @@ const etiqueta = (p.etiquetas ?? []).map((e) => ETIQUETAS[e]).join(' · ');
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    display: inline-flex;
+    display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 10px;
-    min-height: 44px;
-    padding: 0 16px;
+    min-height: 46px;
+    padding: 0 16px 0 18px;
     background: var(--carbon);
     color: var(--marfil);
     font: 600 0.75rem/1 var(--font-texto);

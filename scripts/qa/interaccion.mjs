@@ -76,7 +76,7 @@ const { ctx, page } = await nueva();
 await page.goto(URL_BASE);
 await listo(page);
 // Tarjetas (con foto, en el carrusel) y filas de la carta (sin foto).
-const tarjetas = await page.$$eval('[data-producto][data-nombre]', (els) =>
+const tarjetas = await page.$$eval('[data-producto][data-nombre]:not(#p-colchon)', (els) =>
   els.map((e) => ({
     id: e.dataset.id,
     cat: e.dataset.cat,
@@ -155,7 +155,7 @@ for (const [q, esperado] of [
   ['munich', ['Sala Múnich']],
   ['RIÑONERA', ['Sala riñonera', 'Sala riñonera rajada']],
   ['milan 2', ['Sala Milán 2.0']],
-  ['colchon', ['colchon']],
+  ['colchon', ['Colchones ortopédicos y semiortopédicos']],
   ['comedor', ['comedores']],
 ]) {
   await page.fill('[data-buscar-input]', q);
@@ -178,7 +178,7 @@ const preciosSalas = () => page.$$eval('[data-grupo="salas"] [data-rejilla]', (r
 await page.selectOption('[data-ordenar]', 'precio-asc');
 await page.waitForTimeout(600);
 let ps = await preciosSalas();
-prueba(ps.length === 2 && ps.every((l) => l.every((v, i) => i === 0 || l[i - 1] <= v)), 'orden menor precio falla');
+prueba(ps.length >= 1 && ps.every((l) => l.every((v, i) => i === 0 || l[i - 1] <= v)), 'orden menor precio falla');
 await page.selectOption('[data-ordenar]', 'precio-desc');
 await page.waitForTimeout(600);
 ps = await preciosSalas();
@@ -196,9 +196,13 @@ await page.evaluate(() => scrollTo(0, 0));
 const filasVisibles = () => page.$$eval('[data-grupo="salas"] .fila', (els) => els.filter((e) => e.offsetParent !== null).length);
 const sinFotoSalas = PRODUCTOS.filter((p) => p.categoria === 'salas').length - tarjetas.filter((t) => t.cat === 'salas' && t.tipo === 'tarjeta').length;
 prueba((await filasVisibles()) === Math.min(6, sinFotoSalas), `carta plegada: ${await filasVisibles()} filas a la vista`);
-await page.click('[data-grupo="salas"] [data-carta-mas]');
-await page.waitForTimeout(200);
-prueba((await filasVisibles()) === sinFotoSalas, 'carta: «Ver los N modelos» no despliega todo');
+// La carta solo existe mientras haya salas sin foto (desde el 2026-11-26 tienen foto todas).
+if (sinFotoSalas > 6) {
+  await page.click('[data-grupo="salas"] [data-carta-mas]');
+  await page.waitForTimeout(200);
+  prueba((await filasVisibles()) === sinFotoSalas, 'carta: «Ver los N modelos» no despliega todo');
+}
+prueba(sinFotoSalas > 0 || !(await page.$('[data-grupo="salas"] [data-carta]')), 'carta vacía visible');
 const riel = '[data-grupo="salas"] [data-riel]';
 await page.$eval(riel, (r) => r.scrollIntoView({ block: 'center' }));
 await page.waitForTimeout(300);
@@ -207,9 +211,28 @@ await page.click('[data-grupo="salas"] [data-riel-sig]');
 await page.waitForTimeout(900);
 prueba((await page.$eval(riel, (r) => r.scrollLeft)) > 100, 'carrusel: «siguientes» no avanza');
 prueba(!(await page.$eval('[data-grupo="salas"] [data-riel-ant]', (b) => b.disabled)), 'carrusel: «anteriores» sigue apagado tras avanzar');
-const totalFotosCarrusel = (await page.$$(`${riel} img`)).length;
-const fotosCarrusel = await page.$$eval(`${riel} img`, (is) => is.filter((i) => i.complete && i.naturalWidth > 0).length);
-prueba(fotosCarrusel === totalFotosCarrusel, `carrusel: ${fotosCarrusel} fotos cargadas de ${totalFotosCarrusel}`);
+// Carga progresiva: las fotos a la vista (y la pantalla siguiente) ya cargaron.
+await page.waitForTimeout(800);
+const cargaRiel = await page.$eval(riel, (r) => {
+  const borde = r.getBoundingClientRect().left + r.clientWidth * 2;
+  const cerca = [...r.querySelectorAll('img')].filter((i) => i.getBoundingClientRect().left < borde);
+  return { cerca: cerca.length, listas: cerca.filter((i) => i.complete && i.naturalWidth > 0).length, total: r.querySelectorAll('img').length };
+});
+prueba(cargaRiel.cerca >= 2 && cargaRiel.listas === cargaRiel.cerca, `carrusel: ${cargaRiel.listas} de ${cargaRiel.cerca} fotos cercanas cargadas`);
+// Al ir al final, la última foto también carga.
+await page.$eval(riel, (r) => (r.scrollLeft = r.scrollWidth));
+await page.waitForTimeout(1500);
+prueba(await page.$eval(riel, (r) => { const i = [...r.querySelectorAll('img')].at(-1); return i.complete && i.naturalWidth > 0; }), 'carrusel: la última foto no carga al llegar al final');
+await page.$eval(riel, (r) => (r.scrollLeft = 0));
+
+// ── 6c. Colchón: fotos en el visor y precio a la vista ─────────────────────────────────
+prueba((await page.textContent('#p-colchon [data-precio-texto]')).trim() === precio(COLCHON.precio), 'colchón: precio no visible');
+await page.click('#p-colchon [data-visor]');
+await page.waitForTimeout(450);
+const fotosColchon = (await page.$$('#visor figure')).length;
+prueba(fotosColchon === 6, `colchón: el visor muestra ${fotosColchon} fotos`);
+await page.goBack();
+await page.waitForTimeout(400);
 
 // ── 7. Hoja de líneas + botón atrás ─────────────────────────────────────────────────────
 const urlAntes = page.url();
@@ -293,7 +316,7 @@ await ctx.close();
   await page.goto(URL_BASE);
   const ocultos = await page.$$eval('.revela', (els) => els.filter((e) => getComputedStyle(e).opacity === '0').length);
   prueba(ocultos === 0, `sin JS: ${ocultos} bloques invisibles`);
-  prueba((await page.$$('[data-producto][data-nombre]')).length === PRODUCTOS.length, 'sin JS: faltan productos');
+  prueba((await page.$$('[data-producto][data-nombre]:not(#p-colchon)')).length === PRODUCTOS.length, 'sin JS: faltan productos');
   prueba(!(await page.isVisible('#carga')), 'sin JS: se ve la pantalla de carga');
   await ctx.close();
 }

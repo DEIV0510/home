@@ -251,6 +251,7 @@ for (const r of rieles) {
       requestAnimationFrame(() => {
         pendienteRiel = false;
         refrescarRiel(r);
+        if (cerca.has(r)) pedirFotos(r);
       });
     },
     { passive: true },
@@ -266,14 +267,25 @@ for (const r of rieles) {
   caja.querySelector('[data-riel-sig]')?.addEventListener('click', () => paso(1));
   new ResizeObserver(() => refrescarRiel(r)).observe(r);
 }
-// La carga diferida no trae las fotos que quedan fuera hacia los lados del carrusel: cuando el
-// carrusel se acerca a la pantalla, se piden todas.
+// La carga diferida no trae las fotos que quedan fuera hacia los lados del carrusel. Al acercarse
+// el carrusel se piden las de ~2 pantallas, y al deslizar, las siguientes (no las 26 de golpe).
+const cerca = new WeakSet<HTMLElement>();
+function pedirFotos(r: HTMLElement) {
+  const borde = r.getBoundingClientRect().left + r.clientWidth * 2.2;
+  for (const t of r.querySelectorAll<HTMLElement>('[data-producto]:not([hidden])')) {
+    if (t.getBoundingClientRect().left > borde) break;
+    const img = t.querySelector<HTMLImageElement>('img[loading="lazy"]');
+    if (img) img.loading = 'eager';
+  }
+}
 const precargar = new IntersectionObserver(
   (entradas) => {
     for (const e of entradas) {
       if (!e.isIntersecting) continue;
-      e.target.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((i) => (i.loading = 'eager'));
-      precargar.unobserve(e.target);
+      const r = e.target as HTMLElement;
+      cerca.add(r);
+      pedirFotos(r);
+      precargar.unobserve(r);
     }
   },
   { rootMargin: '600px 0px' },
@@ -363,6 +375,7 @@ if (catalogo) {
     for (const r of rieles) {
       r.scrollLeft = 0;
       refrescarRiel(r);
+      if (cerca.has(r)) pedirFotos(r);
     }
     for (const c of chips) c.setAttribute('aria-pressed', String(c.dataset.filtro === estado.filtro));
     limpiar.hidden = !estado.q;

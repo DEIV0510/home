@@ -27,15 +27,23 @@ producto pasa solo de la carta al carrusel de fotos.
 
 ## Origen
 
-`scripts/extraer-pptx.py` sacó las fotos de los dos catálogos en PowerPoint que entregó el cliente
+`scripts/extraer-pptx.py` sacó las fotos de los catálogos en PowerPoint y
+`scripts/registrar-whatsapp-2026-11-26.py` ordenó el lote de WhatsApp
 (`_material-cliente/`, no se suben al repositorio). La relación diapositiva → producto, con la huella
 de cada archivo, está en [assets/ORIGEN.md](../assets/ORIGEN.md).
 
-## Productos sin foto (16)
+## Estado (2026-12-01)
 
-Sala Charleston, Sala Dubai, Sala Barcelona, Sala Ibiza 2.0, Sala Paredes, Sala Roma, Sala Madrid,
-Sala Suiza 2.0, Sala Tokio, Sala Texas, Sala Miami, Sala Nube, Sala Múnich, Sala Milán, Sala Milán 2.0
-y Sala Oslo. Tampoco llegó la foto promocional del colchón.
+Las **26 salas**, los 2 sofás cama y el colchón tienen foto. Las 16 salas que faltaban y 6 fotos
+de colchón llegaron por WhatsApp el 2026-11-26 ([assets/ORIGEN-WHATSAPP-2026-11-26.md](../assets/ORIGEN-WHATSAPP-2026-11-26.md));
+cada foto de sala trae impresos su nombre y precio, y los 16 coinciden con el brief.
+
+Esas fotos traen texto en las esquinas: por eso la consulta de la tarjeta va en el pie y no sobre
+la foto, y algunas tienen un encuadre propio en la tarjeta (`FOCO` en `src/lib/seleccion.ts`) para
+no cortar el nombre. El visor siempre muestra la foto completa.
+
+Material que llegó y no está en el sitio (en `_material-cliente/`): un diseño nuevo sin nombre
+(«¡Nuevo diseño!», 1.299.000), dos muestrarios de telas y el PDF de bases cama.
 
 Comedores y tocadores no tienen productos todavía: su sección invita a pedir los modelos por
 WhatsApp. Para publicarlos, agregarlos en `src/data/catalogo.ts` (categoría `comedores` o

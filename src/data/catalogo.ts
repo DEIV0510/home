@@ -5,8 +5,8 @@
 //   (_material-cliente/, ver assets/ORIGEN.md). No se inventan productos ni precios.
 // · Las fotos NO se declaran aquí: `npm run fotos` busca en assets/<categoría>/ los archivos
 //   <id>-1.png, <id>-2.jpg… y escribe src/data/fotos.json. Producto sin foto = «foto pendiente».
-// · `etiquetas` (en L / compacta) solo se puso cuando el nombre o las fotos lo muestran; los
-//   modelos sin foto quedan sin clasificar hasta tenerla (docs/PENDIENTES.md).
+// · `etiquetas` (en L / compacta) solo donde el nombre o la foto lo muestran claramente: sofá con
+//   chaise o esquinero = «en L»; curvas o de sofá + poltronas, sin etiqueta.
 // · Este archivo lo leen también los scripts de Node (tipos borrables, sin imports).
 
 export type CategoriaId = 'salas' | 'sofas-cama' | 'colchones' | 'comedores' | 'tocadores';
@@ -51,35 +51,36 @@ const sala = (id: string, nombre: string, precio: number, origen: string, etique
 });
 
 const PPT_SALAS = 'Catálogo de salas (PowerPoint), diapositiva';
+const WA = 'foto por WhatsApp 2026-11-26 (assets/ORIGEN-WHATSAPP-2026-11-26.md)';
 
 export const PRODUCTOS: Producto[] = [
   // ── Salas: los 26 modelos del brief, en su orden y con sus precios exactos ──
-  sala('sala-charleston', 'Sala Charleston', 999999, 'brief'),
+  sala('sala-charleston', 'Sala Charleston', 999999, `brief + ${WA}`, ['en-l']),
   sala('sala-cubo-pequena', 'Sala cubo pequeña', 1049000, `brief + ${PPT_SALAS} 6`, ['en-l', 'compacta']),
   sala('sala-rinonera', 'Sala riñonera', 1099999, `brief + ${PPT_SALAS} 7`, ['en-l']),
   sala('sala-rinonera-rajada', 'Sala riñonera rajada', 1099999, `brief + ${PPT_SALAS} 8`, ['en-l']),
-  sala('sala-dubai', 'Sala Dubai', 1099999, 'brief'),
+  sala('sala-dubai', 'Sala Dubai', 1099999, `brief + ${WA}`),
   sala('sala-cubo-grande', 'Sala cubo grande', 1199000, `brief + ${PPT_SALAS} 9`),
   sala('sala-l', 'Sala L', 1299999, `brief + ${PPT_SALAS} 12`, ['en-l']),
-  sala('sala-barcelona', 'Sala Barcelona', 1299999, 'brief'),
-  sala('sala-ibiza-2-0', 'Sala Ibiza 2.0', 1299999, 'brief'),
-  sala('sala-paredes', 'Sala Paredes', 1299999, 'brief'),
-  sala('sala-roma', 'Sala Roma', 1299999, 'brief'),
-  sala('sala-madrid', 'Sala Madrid', 1299999, 'brief'),
-  sala('sala-suiza-2-0', 'Sala Suiza 2.0', 1299999, 'brief'),
+  sala('sala-barcelona', 'Sala Barcelona', 1299999, `brief + ${WA}`, ['en-l']),
+  sala('sala-ibiza-2-0', 'Sala Ibiza 2.0', 1299999, `brief + ${WA}`, ['en-l']),
+  sala('sala-paredes', 'Sala Paredes', 1299999, `brief + ${WA}`, ['en-l']),
+  sala('sala-roma', 'Sala Roma', 1299999, `brief + ${WA}`),
+  sala('sala-madrid', 'Sala Madrid', 1299999, `brief + ${WA}`, ['en-l']),
+  sala('sala-suiza-2-0', 'Sala Suiza 2.0', 1299999, `brief + ${WA}`, ['en-l']),
   sala('sala-audi', 'Sala Audi', 1349999, `brief + ${PPT_SALAS} 10`, ['en-l']),
   sala('sala-brazo-en-h', 'Sala brazo en H', 1399999, `brief + ${PPT_SALAS} 11`, ['en-l']),
-  sala('sala-tokio', 'Sala Tokio', 1499999, 'brief'),
-  sala('sala-texas', 'Sala Texas', 1599999, 'brief'),
-  sala('sala-miami', 'Sala Miami', 1599999, 'brief'),
-  sala('sala-nube', 'Sala Nube', 1699999, 'brief'),
+  sala('sala-tokio', 'Sala Tokio', 1499999, `brief + ${WA}`),
+  sala('sala-texas', 'Sala Texas', 1599999, `brief + ${WA}`, ['en-l']),
+  sala('sala-miami', 'Sala Miami', 1599999, `brief + ${WA}`),
+  sala('sala-nube', 'Sala Nube', 1699999, `brief + ${WA}`, ['en-l']),
   sala('sala-l-baul', 'Sala L Baúl', 1709999, `brief + ${PPT_SALAS} 13`, ['en-l']),
-  sala('sala-munich', 'Sala Múnich', 1699999, 'brief'),
+  sala('sala-munich', 'Sala Múnich', 1699999, `brief + ${WA}`),
   sala('sala-huevo', 'Sala huevo', 2129999, `brief + ${PPT_SALAS} 14`),
-  sala('sala-milan', 'Sala Milán', 2199999, 'brief'),
+  sala('sala-milan', 'Sala Milán', 2199999, `brief + ${WA}`, ['en-l']),
   sala('sala-huevo-con-carro', 'Sala huevo con carro', 2299999, `brief + ${PPT_SALAS} 15`),
-  sala('sala-milan-2-0', 'Sala Milán 2.0', 2399999, 'brief'),
-  sala('sala-oslo', 'Sala Oslo', 1149999, 'brief'),
+  sala('sala-milan-2-0', 'Sala Milán 2.0', 2399999, `brief + ${WA}`, ['en-l']),
+  sala('sala-oslo', 'Sala Oslo', 1149999, `brief + ${WA}`, ['en-l']),
 
   // ── Sofás cama ──
   { id: 'sofa-cama-150', nombre: 'Sofá cama de 1.50 m de ancho', categoria: 'sofas-cama', articulo: 'el', precio: 1249999, origen: `brief + ${PPT_SALAS} 16` },

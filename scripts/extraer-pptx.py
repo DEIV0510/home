@@ -72,10 +72,9 @@ for deck, n, interno, destino in MAPA:
 
 lineas += [
     '',
-    'Sin foto en el material recibido (quedan «foto pendiente» hasta que llegue la suya):',
-    'Sala Charleston, Sala Dubai, Sala Barcelona, Sala Ibiza 2.0, Sala Paredes, Sala Roma, Sala Madrid,',
-    'Sala Suiza 2.0, Sala Tokio, Sala Texas, Sala Miami, Sala Nube, Sala Múnich, Sala Milán,',
-    'Sala Milán 2.0, Sala Oslo y la foto promocional del colchón.',
+    'Las 16 salas que no venían en los PowerPoint (Charleston, Dubai, Barcelona, Ibiza 2.0, Paredes,',
+    'Roma, Madrid, Suiza 2.0, Tokio, Texas, Miami, Nube, Múnich, Milán, Milán 2.0, Oslo) y las fotos',
+    'del colchón llegaron por WhatsApp el 2026-11-26: ver `ORIGEN-WHATSAPP-2026-11-26.md`.',
     '',
 ]
 with open(os.path.join(RAIZ, 'assets', 'ORIGEN.md'), 'w', encoding='utf-8') as fh:

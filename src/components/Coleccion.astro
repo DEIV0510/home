@@ -103,8 +103,10 @@ const VISIBLES = 6;
   .riel > :global(*) {
     scroll-snap-align: start;
   }
+  /* Flechas a la izquierda: a la derecha las taparía el botón flotante de WhatsApp en celular. */
   .riel__pie {
     display: flex;
+    flex-direction: row-reverse;
     align-items: center;
     gap: 20px;
     margin-top: 20px;

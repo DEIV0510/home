@@ -1,16 +1,17 @@
 ---
 // Promoción del colchón (datos del brief): tarjeta especial a todo el ancho del catálogo.
-// La foto promocional aún no llegó: si aparece en assets/colchones/colchon-1.*, ocupa el
-// panel derecho; mientras tanto, el panel lo ocupa el precio.
+// Con fotos (assets/colchones/colchon-N.*): la primera ocupa el panel y abre el visor con
+// todas; el precio va en el bloque de texto. Sin fotos, el panel muestra el precio en grande.
 import Foto from './Foto.astro';
 import Icono from './Icono.astro';
 import { COLCHON } from '../data/catalogo';
-import { portadaDe } from '../lib/fotos';
+import { fotosDe } from '../lib/fotos';
 import { precio } from '../lib/formato';
 import { LINEA_PRINCIPAL } from '../lib/empresa';
 import { wa, mensajeColchon } from '../lib/mensajes';
 
-const foto = portadaDe(COLCHON.id);
+const fotos = fotosDe(COLCHON.id);
+const foto = fotos[0];
 const valor = precio(COLCHON.precio);
 const quiero = mensajeColchon(COLCHON.tipos[0], COLCHON.medida, valor);
 ---
@@ -26,10 +27,12 @@ const quiero = mensajeColchon(COLCHON.tipos[0], COLCHON.medida, valor);
   data-orden="0"
   data-medida={COLCHON.medida}
   data-precio-fmt={valor}
+  data-nombre={COLCHON.nombre}
 >
   <div class="colchon__info">
     <p class="rotulo colchon__promo">Promoción</p>
-    <h4 class="titular colchon__nombre">{COLCHON.nombre.replace(' y ', ' y ')}</h4>
+    <h4 class="titular colchon__nombre">{COLCHON.nombre.replace(' y ', ' y ')}</h4>
+    {foto && <p class="colchon__valor titular cifra" data-precio-texto>{valor}</p>}
     <p class="colchon__medida">Medida <strong class="cifra">{COLCHON.medida}</strong></p>
     <ul class="colchon__beneficios">
       <li><Icono nombre="garantia" />Garantía de {COLCHON.garantia}</li>
@@ -60,11 +63,19 @@ const quiero = mensajeColchon(COLCHON.tipos[0], COLCHON.medida, valor);
   <div class="colchon__panel">
     {
       foto ? (
-        <Foto foto={foto} alt={COLCHON.nombre} sizes="(min-width: 1024px) 50vw, 100vw" class="colchon__foto" />
+        <button type="button" class="colchon__ver" data-visor={COLCHON.id} aria-label={`Ver las ${fotos.length} fotos del colchón`}>
+          <Foto foto={foto} alt={COLCHON.nombre} sizes="(min-width: 900px) 50vw, 100vw" class="colchon__foto" />
+          {fotos.length > 1 && (
+            <span class="colchon__nfotos cifra" aria-hidden="true">
+              <Icono nombre="camara" />
+              {fotos.length} fotos
+            </span>
+          )}
+        </button>
       ) : (
         <p class="colchon__precio">
           <span class="rotulo">Precio</span>
-          <span class="titular cifra">{valor}</span>
+          <span class="titular cifra" data-precio-texto>{valor}</span>
           <span class="colchon__precio-medida cifra">{COLCHON.medida}</span>
         </p>
       )
@@ -99,6 +110,13 @@ const quiero = mensajeColchon(COLCHON.tipos[0], COLCHON.medida, valor);
     font-size: clamp(1.75rem, 3.4vw, 2.875rem);
     line-height: 1.02;
     max-width: 16ch;
+  }
+  .colchon__valor {
+    margin-top: 14px;
+    color: var(--oro);
+    font-size: clamp(2.75rem, 6vw, 4.25rem);
+    line-height: 0.95;
+    letter-spacing: -0.005em;
   }
   .colchon__medida {
     margin-top: 16px;
@@ -189,11 +207,48 @@ const quiero = mensajeColchon(COLCHON.tipos[0], COLCHON.medida, valor);
     display: grid;
     border-bottom: 1px solid var(--linea-o);
   }
-  .colchon__panel :global(.colchon__foto),
+  .colchon__ver {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+  .colchon__panel :global(.colchon__foto) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+  }
   .colchon__panel :global(.colchon__foto img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: transform 1.1s var(--ease);
+  }
+  .colchon__nfotos {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    background: rgb(16 26 39 / 0.82);
+    color: var(--marfil);
+    font-size: 0.8125rem;
+    line-height: 1;
+  }
+  .colchon__nfotos :global(svg) {
+    width: 16px;
+    height: 16px;
+    color: var(--oro);
+  }
+  @media (hover: hover) {
+    .colchon__ver:hover :global(img) {
+      transform: scale(1.04);
+    }
   }
   .colchon__precio {
     display: grid;
@@ -229,6 +284,12 @@ const quiero = mensajeColchon(COLCHON.tipos[0], COLCHON.medida, valor);
       min-height: 320px;
       border-bottom: 0;
       border-left: 1px solid var(--linea-o);
+    }
+    /* En escritorio la foto llena todo el alto del panel. */
+    .colchon__ver {
+      position: absolute;
+      inset: 0;
+      aspect-ratio: auto;
     }
   }
 </style>

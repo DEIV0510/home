@@ -30,7 +30,6 @@ diapositiva completa: nombre y precio impresos junto a la foto.
 | `sofas-cama/sofa-cama-180-1.png` | CATALOGO SALAS HOME PREMIUM(2).pptx | 17 | image34.png | `e08c05db2d8d9442941f69f44c995709` |
 | `sofas-cama/sofa-cama-180-2.png` | CATALOGO SALAS HOME PREMIUM(2).pptx | 17 | image35.png | `ee68446b8099396dd17f7d2c782dfb0d` |
 
-Sin foto en el material recibido (quedan «foto pendiente» hasta que llegue la suya):
-Sala Charleston, Sala Dubai, Sala Barcelona, Sala Ibiza 2.0, Sala Paredes, Sala Roma, Sala Madrid,
-Sala Suiza 2.0, Sala Tokio, Sala Texas, Sala Miami, Sala Nube, Sala Múnich, Sala Milán,
-Sala Milán 2.0, Sala Oslo y la foto promocional del colchón.
+Las 16 salas que no venían en los PowerPoint (Charleston, Dubai, Barcelona, Ibiza 2.0, Paredes,
+Roma, Madrid, Suiza 2.0, Tokio, Texas, Miami, Nube, Múnich, Milán, Milán 2.0, Oslo) y las fotos
+del colchón llegaron por WhatsApp el 2026-11-26: ver `ORIGEN-WHATSAPP-2026-11-26.md`.
