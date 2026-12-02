@@ -11,8 +11,11 @@ export const FOCO: Record<string, string> = {
 };
 
 // Fotos elegidas a mano para la portada: id del producto (src/data/catalogo.ts), número de
-// foto (1 = portada de la tarjeta) y encuadre. Si llega una foto mejor, basta con cambiarla aquí.
+// foto (1 = portada de la tarjeta) y encuadre. `origen`: punto fijo del zoom del parallax (donde la
+// foto trae texto impreso, para no cortarlo). `rotulo: false` cuando la foto ya trae impresos el
+// nombre y el precio (el rótulo de la portada los repetiría encima de su logo).
+// Principal: Sala Múnich, elegida por el cliente (2026-12-01).
 export const HEROE = {
-  principal: { id: 'sala-l', n: 1, foco: '38% 62%' },
-  secundaria: { id: 'sala-cubo-grande', n: 2, foco: '50% 60%' },
+  principal: { id: 'sala-munich', n: 1, foco: '100% 0%', origen: '100% 0%', rotulo: false },
+  secundaria: { id: 'sala-cubo-grande', n: 2, foco: '50% 60%', origen: undefined },
 };

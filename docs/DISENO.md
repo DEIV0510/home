@@ -38,4 +38,4 @@ WhatsApp.
 - «Quiero este» en cada producto, directo a WhatsApp con el mensaje del brief.
 - «Consultar», el botón flotante y la cabecera dejan elegir línea (1 o 2).
 - Productos sin foto: en la carta, la fila entera es «Quiero este» y la cámara pide las fotos.
-- Colchón: tarjeta especial con garantía, envío gratis y selector ortopédico/semiortopédico.
+- Colchón: tarjeta especial con precio, medida, alto, garantía, envío gratis y sus fotos en el visor.

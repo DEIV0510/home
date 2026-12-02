@@ -110,8 +110,8 @@ for (const p of PRODUCTOS) {
 const charleston = tarjetas.find((t) => t.id === 'sala-charleston');
 prueba(textoWa(charleston.quiero) === 'Hola, estoy interesado en la Sala Charleston de $999.999 de HOME PREMIUM. ¿Me pueden brindar más información y disponibilidad?', 'mensaje literal de la Sala Charleston');
 const colchonQuiero = await page.$eval('#p-colchon [data-quiero]', (a) => a.href);
-prueba(textoWa(colchonQuiero) === 'Hola, quisiera información sobre el colchón ortopédico de 1.40 × 1.90 m de HOME PREMIUM por $799.999', `mensaje literal del colchón: ${textoWa(colchonQuiero)}`);
-prueba(textoWa(colchonQuiero) === mensajeColchon('ortopédico', COLCHON.medida, precio(COLCHON.precio)), 'colchón: mensaje distinto al de la librería');
+prueba(textoWa(colchonQuiero) === 'Hola, quisiera información sobre el Colchón Premium Pillow doble de 1.40 × 1.90 m de HOME PREMIUM por $999.990', `mensaje literal del colchón: ${textoWa(colchonQuiero)}`);
+prueba(textoWa(colchonQuiero) === mensajeColchon(COLCHON.nombre, COLCHON.medida, precio(COLCHON.precio)), 'colchón: mensaje distinto al de la librería');
 
 // Todos los enlaces de WhatsApp de la página.
 const enlacesWa = await page.$$eval('a[href*="wa.me"]', (as) => as.map((a) => ({ href: a.getAttribute('href'), target: a.target, rel: a.rel })));
@@ -155,7 +155,8 @@ for (const [q, esperado] of [
   ['munich', ['Sala Múnich']],
   ['RIÑONERA', ['Sala riñonera', 'Sala riñonera rajada']],
   ['milan 2', ['Sala Milán 2.0']],
-  ['colchon', ['Colchones ortopédicos y semiortopédicos']],
+  ['colchon', ['Colchón Premium Pillow doble']],
+  ['pillow', ['Colchón Premium Pillow doble']],
   ['comedor', ['comedores']],
 ]) {
   await page.fill('[data-buscar-input]', q);
@@ -186,10 +187,10 @@ prueba(ps.every((l) => l.every((v, i) => i === 0 || l[i - 1] >= v)), 'orden mayo
 await page.selectOption('[data-ordenar]', 'precio-asc');
 await page.waitForTimeout(600);
 
-// ── 6. Tipo de colchón ──────────────────────────────────────────────────────────────────
-await page.click('#p-colchon .colchon__tipo label:nth-child(3)');
-const semi = await page.$eval('#p-colchon [data-quiero]', (a) => a.href);
-prueba(textoWa(semi) === mensajeColchon('semiortopédico', COLCHON.medida, precio(COLCHON.precio)), `colchón semiortopédico: ${textoWa(semi)}`);
+// ── 6. Colchón destacado: datos a la vista ───────────────────────────────────────────
+const datosColchon = await page.textContent('#p-colchon');
+prueba(datosColchon.includes(COLCHON.medida) && datosColchon.includes(COLCHON.alto), 'colchón: faltan la medida o el alto');
+prueba(!(await page.$('#p-colchon input[type=radio]')), 'colchón: quedó el selector de tipo');
 
 // ── 6b. Carta plegable (celular) y carrusel ────────────────────────────────────────────
 await page.evaluate(() => scrollTo(0, 0));

@@ -43,13 +43,21 @@ const fotoS = fotosDe(secundaria.id).find((f) => f.n === HEROE.secundaria.n);
 
     <figure class="heroe__media">
       <span class="heroe__marco" aria-hidden="true"></span>
-      <a class="heroe__principal" href={`#p-${principal.id}`} aria-label={`${principal.nombre}, ${precio(principal.precio)}: ver en el catálogo`}>
+      <a class="heroe__principal" style={`--origen:${HEROE.principal.origen ?? '50% 50%'}`} href={`#p-${principal.id}`} aria-label={`${principal.nombre}, ${precio(principal.precio)}: ver en el catálogo`}>
         {fotoP && <Foto foto={fotoP} alt={principal.nombre} sizes="(min-width: 1024px) 56vw, 100vw" foco={HEROE.principal.foco} prioridad />}
       </a>
-      <figcaption class="heroe__pie">
-        <span>{principal.nombre}</span>
-        <span class="cifra">{precio(principal.precio)}</span>
-      </figcaption>
+      {
+        HEROE.principal.rotulo !== false ? (
+          <figcaption class="heroe__pie">
+            <span>{principal.nombre}</span>
+            <span class="cifra">{precio(principal.precio)}</span>
+          </figcaption>
+        ) : (
+          <figcaption class="sr">
+            {principal.nombre}, {precio(principal.precio)}
+          </figcaption>
+        )
+      }
       {
         fotoS && (
           <a class="heroe__secundaria" href={`#p-${secundaria.id}`} aria-label={`${secundaria.nombre}, ${precio(secundaria.precio)}: ver en el catálogo`}>
@@ -142,6 +150,7 @@ const fotoS = fotosDe(secundaria.id).find((f) => f.n === HEROE.secundaria.n);
     object-fit: cover;
     object-position: var(--foco, 50% 62%);
     transform: scale(1.08);
+    transform-origin: var(--origen, 50% 50%);
   }
   /* Velo inferior: une la foto con el azul noche del texto en celular. */
   .heroe__principal::after {
@@ -348,7 +357,7 @@ const fotoS = fotosDe(secundaria.id).find((f) => f.n === HEROE.secundaria.n);
       transform: scale(1.08) translate3d(0, 0, 0);
     }
     to {
-      transform: scale(1.08) translate3d(0, 6%, 0);
+      transform: scale(1.08) translate3d(0, -4%, 0);
     }
   }
   @keyframes paralaje-media {

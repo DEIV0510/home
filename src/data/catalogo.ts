@@ -33,9 +33,9 @@ export interface Categoria {
 }
 
 export const CATEGORIAS: Categoria[] = [
-  { id: 'salas', nombre: 'Salas', portada: 'sala-huevo' },
+  { id: 'salas', nombre: 'Salas', portada: 'sala-l' },
   { id: 'sofas-cama', nombre: 'Sofás cama', portada: 'sofa-cama-180' },
-  { id: 'colchones', nombre: 'Colchones' },
+  { id: 'colchones', nombre: 'Colchones', portada: 'colchon' },
   { id: 'comedores', nombre: 'Comedores' },
   { id: 'tocadores', nombre: 'Tocadores' },
 ];
@@ -89,14 +89,19 @@ export const PRODUCTOS: Producto[] = [
 // Fuera del sitio por decisión del cliente (2026-11-09), aunque estén en los PowerPoint: las 13
 // bases cama y los combos «Sala L baúl (especial) y sofá cama». No volver a agregarlos sin su OK.
 
-/** Promoción del colchón: datos del brief, tal cual. */
+/**
+ * Colchón destacado. Cambiado por el cliente el 2026-12-01: «Colchón Premium pillow doble, 40 cm,
+ * 999.990, 1.40 × 1.90» (antes: «Colchones ortopédicos y semiortopédicos», $799.999, del brief).
+ * `alto`: el cliente escribió «40 cm de ancho»; como el ancho es 1.40 m, se muestra como alto.
+ * Garantía y envío vienen de la promoción del brief (docs/PENDIENTES.md: confirmar).
+ */
 export const COLCHON = {
   id: 'colchon',
-  nombre: 'Colchones ortopédicos y semiortopédicos',
+  nombre: 'Colchón Premium Pillow doble',
   medida: '1.40 × 1.90 m',
-  precio: 799999,
+  alto: '40 cm',
+  precio: 999990,
   garantia: '5 años',
   envio: 'Envío totalmente gratis',
-  tipos: ['ortopédico', 'semiortopédico'] as const,
-  origen: 'brief (promoción)',
+  origen: 'cliente (2026-12-01)',
 };

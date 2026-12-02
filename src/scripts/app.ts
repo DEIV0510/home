@@ -1,7 +1,7 @@
 // HOME PREMIUM — interacción del sitio. Un solo módulo diferido, sin librerías.
 // Todo el HTML ya viene armado: este archivo solo mejora (sin JS, todo se ve y los enlaces
 // de WhatsApp funcionan). La CSP prohíbe innerHTML/eval: solo API del DOM.
-import { wa, mensajeColchon, MENSAJES } from '../lib/mensajes';
+import { wa, MENSAJES } from '../lib/mensajes';
 import { normalizar } from '../lib/formato';
 import { LINEA_PRINCIPAL } from '../lib/empresa';
 
@@ -497,19 +497,6 @@ if (catalogo) {
     ordenar();
   }
   if (f || q || o) aplicar();
-
-  // Tipo de colchón (ortopédico / semiortopédico): cambia los mensajes.
-  catalogo.addEventListener('change', (e) => {
-    const input = e.target as HTMLInputElement;
-    const tarjeta = input.closest<HTMLElement>('[data-producto]');
-    if (!tarjeta || input.dataset.tipoColchon === undefined) return;
-    const mensaje = mensajeColchon(input.value, tarjeta.dataset.medida ?? '', tarjeta.dataset.precioFmt ?? '');
-    for (const a of $$<HTMLAnchorElement>('[data-quiero]', tarjeta)) a.href = wa(PRINCIPAL, mensaje);
-    for (const a of $$<HTMLAnchorElement>('[data-consulta]', tarjeta)) {
-      a.href = wa(PRINCIPAL, mensaje);
-      a.dataset.mensaje = mensaje;
-    }
-  });
 
   // Carta en celular: «Ver los N modelos».
   for (const c of cartas) {

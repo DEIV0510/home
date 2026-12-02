@@ -1,5 +1,5 @@
 ---
-// Promoción del colchón (datos del brief): tarjeta especial a todo el ancho del catálogo.
+// Colchón destacado (src/data/catalogo.ts → COLCHON): tarjeta especial a todo el ancho del catálogo.
 // Con fotos (assets/colchones/colchon-N.*): la primera ocupa el panel y abre el visor con
 // todas; el precio va en el bloque de texto. Sin fotos, el panel muestra el precio en grande.
 import Foto from './Foto.astro';
@@ -13,7 +13,7 @@ import { wa, mensajeColchon } from '../lib/mensajes';
 const fotos = fotosDe(COLCHON.id);
 const foto = fotos[0];
 const valor = precio(COLCHON.precio);
-const quiero = mensajeColchon(COLCHON.tipos[0], COLCHON.medida, valor);
+const quiero = mensajeColchon(COLCHON.nombre, COLCHON.medida, valor);
 ---
 
 <article
@@ -22,7 +22,7 @@ const quiero = mensajeColchon(COLCHON.tipos[0], COLCHON.medida, valor);
   data-producto
   data-id={COLCHON.id}
   data-cat="colchones"
-  data-buscar="colchon colchones ortopedico ortopedicos semiortopedico semiortopedicos"
+  data-buscar="colchon colchones premium pillow doble"
   data-precio={COLCHON.precio}
   data-orden="0"
   data-medida={COLCHON.medida}
@@ -30,25 +30,23 @@ const quiero = mensajeColchon(COLCHON.tipos[0], COLCHON.medida, valor);
   data-nombre={COLCHON.nombre}
 >
   <div class="colchon__info">
-    <p class="rotulo colchon__promo">Promoción</p>
-    <h4 class="titular colchon__nombre">{COLCHON.nombre.replace(' y ', ' y ')}</h4>
+    <p class="rotulo colchon__promo">Destacado</p>
+    <h4 class="titular colchon__nombre">{COLCHON.nombre}</h4>
     {foto && <p class="colchon__valor titular cifra" data-precio-texto>{valor}</p>}
-    <p class="colchon__medida">Medida <strong class="cifra">{COLCHON.medida}</strong></p>
+    <dl class="colchon__datos">
+      <div>
+        <dt>Medida</dt>
+        <dd class="cifra">{COLCHON.medida}</dd>
+      </div>
+      <div>
+        <dt>Alto</dt>
+        <dd class="cifra">{COLCHON.alto}</dd>
+      </div>
+    </dl>
     <ul class="colchon__beneficios">
       <li><Icono nombre="garantia" />Garantía de {COLCHON.garantia}</li>
       <li><Icono nombre="envio" />{COLCHON.envio}</li>
     </ul>
-    <fieldset class="colchon__tipo">
-      <legend class="sr">Tipo de colchón</legend>
-      {
-        COLCHON.tipos.map((t, i) => (
-          <label>
-            <input type="radio" name="tipo-colchon" value={t} checked={i === 0} data-tipo-colchon />
-            <span>{t}</span>
-          </label>
-        ))
-      }
-    </fieldset>
     <div class="colchon__acciones">
       <a class="btn btn--oro" href={wa(LINEA_PRINCIPAL.internacional, quiero)} target="_blank" rel="noopener" data-quiero>
         <Icono nombre="whatsapp" />
@@ -58,7 +56,6 @@ const quiero = mensajeColchon(COLCHON.tipos[0], COLCHON.medida, valor);
         <Icono nombre="whatsapp" />
       </a>
     </div>
-    <p class="colchon__nota">Condiciones de la promoción por WhatsApp.</p>
   </div>
   <div class="colchon__panel">
     {
@@ -118,12 +115,22 @@ const quiero = mensajeColchon(COLCHON.tipos[0], COLCHON.medida, valor);
     line-height: 0.95;
     letter-spacing: -0.005em;
   }
-  .colchon__medida {
+  .colchon__datos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 28px;
     margin-top: 16px;
-    color: rgb(245 241 233 / 0.78);
   }
-  .colchon__medida strong {
-    margin-left: 6px;
+  .colchon__datos div {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .colchon__datos dt {
+    color: rgb(245 241 233 / 0.72);
+  }
+  .colchon__datos dd {
+    margin: 0;
     color: var(--marfil);
     font-weight: 600;
   }
@@ -144,44 +151,6 @@ const quiero = mensajeColchon(COLCHON.tipos[0], COLCHON.medida, valor);
     height: 22px;
     color: var(--oro);
   }
-  .colchon__tipo {
-    display: inline-grid;
-    grid-auto-flow: column;
-    margin-top: 22px;
-    border: 1px solid var(--linea-o);
-  }
-  .colchon__tipo label {
-    position: relative;
-    cursor: pointer;
-  }
-  .colchon__tipo input {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    margin: 0;
-    cursor: pointer;
-  }
-  .colchon__tipo span {
-    display: grid;
-    place-items: center;
-    min-height: 44px;
-    padding-inline: 16px;
-    font: 500 0.8125rem/1 var(--font-texto);
-    letter-spacing: 0.08em;
-    text-transform: capitalize;
-    color: rgb(245 241 233 / 0.75);
-    transition:
-      background-color 0.25s,
-      color 0.25s;
-  }
-  .colchon__tipo input:checked + span {
-    background: var(--marfil);
-    color: var(--carbon);
-  }
-  .colchon__tipo input:focus-visible + span {
-    outline: 2px solid var(--oro);
-    outline-offset: -4px;
-  }
   .colchon__acciones {
     display: flex;
     gap: 8px;
@@ -194,11 +163,6 @@ const quiero = mensajeColchon(COLCHON.tipos[0], COLCHON.medida, valor);
   .colchon__consulta {
     color: var(--oro);
     border-color: rgb(182 154 104 / 0.6);
-  }
-  .colchon__nota {
-    margin-top: 12px;
-    font-size: 0.8125rem;
-    color: var(--gris);
   }
   /* En celular el precio va primero (antes de los botones). */
   .colchon__panel {

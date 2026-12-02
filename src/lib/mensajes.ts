@@ -26,9 +26,9 @@ export const mensajeConsulta = (d: DatosMensaje, conFoto: boolean) =>
     ? `Hola, quisiera consultar por ${pieza(d)} de ${MARCA}.`
     : `Hola, ¿me pueden enviar fotos de ${pieza(d)} de ${MARCA}?`;
 
-/** Colchón en promoción — el texto del brief. */
-export const mensajeColchon = (tipo: string, medida: string, precio: string) =>
-  `Hola, quisiera información sobre el colchón ${tipo} de ${medida} de ${MARCA} por ${precio}`;
+/** Colchón destacado (misma forma que el mensaje del brief). */
+export const mensajeColchon = (nombre: string, medida: string, precio: string) =>
+  `Hola, quisiera información sobre el ${nombre} de ${medida} de ${MARCA} por ${precio}`;
 
 export const MENSAJES = {
   general: `Hola, quisiera información sobre los muebles de ${MARCA}.`,

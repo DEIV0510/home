@@ -3,9 +3,9 @@
 ## Del cliente
 
 - [x] ~~Fotos de las 16 salas~~ — llegaron el 2026-11-26 (todas con nombre y precio del brief).
-- [ ] **Confirmar las fotos del colchón**: llegaron 6 fotos de colchones (sin nombre ni precio) y
-      se pusieron en la promoción de 1.40 × 1.90 m; confirmar que son de ese colchón. La pieza
-      promocional original del brief sigue sin llegar.
+- [ ] **Colchón** (cambiado por el cliente el 2026-12-01 a «Colchón Premium Pillow doble», $999.990,
+      1.40 × 1.90 m): confirmar que los «40 cm» son el alto (se muestra así), si siguen la garantía de
+      5 años y el envío gratis de la promoción anterior, y que las 6 fotos son de este colchón.
 - [ ] **Confirmar la forma de las salas** (filtro «Salas en L»): se clasificaron mirando las fotos
       (sofá con chaise o esquinero = en L; 18 de 26). Sin etiqueta: Dubai, Roma, Tokio, Miami,
       Múnich, cubo grande, huevo y huevo con carro. «Salas compactas»: solo la cubo pequeña.
@@ -37,4 +37,6 @@
   (el 2026-11-26 llegó también la versión en PDF de las bases cama; no se agregó).
 - «Quiero este» va directo a la Línea 1; «Consultar» y el botón flotante dejan elegir línea
   (`LINEA_PRINCIPAL` en `src/lib/empresa.ts`).
-- Portada: Sala L (foto 1) y Sala cubo grande (foto 2), elegidas en `src/lib/seleccion.ts`.
+- Portada: Sala Múnich (pedida por el cliente el 2026-12-01) y Sala cubo grande (foto 2), en
+  `src/lib/seleccion.ts`. Colecciones: solo las que tienen foto van como mosaico; comedores y
+  tocadores, en una franja con consulta por WhatsApp hasta tener fotos.

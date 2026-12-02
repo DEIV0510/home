@@ -9,7 +9,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
-import { PRODUCTOS } from '../src/data/catalogo.ts';
+import { PRODUCTOS, COLCHON } from '../src/data/catalogo.ts';
+import { precio } from '../src/lib/formato.ts';
 
 const DIST = 'dist';
 const NUMEROS = ['573224083402', '573223049079'];
@@ -119,7 +120,7 @@ for (const [nombre, valor] of Object.entries(BRIEF)) {
 if (PRODUCTOS.filter((p) => p.categoria === 'salas').length < 26) err('catalogo.ts', 'menos de 26 salas');
 if (new Set(PRODUCTOS.map((p) => p.id)).size !== PRODUCTOS.length) err('catalogo.ts', 'ids repetidos');
 for (const p of PRODUCTOS) if (!index.includes(`id="p-${p.id}"`)) err('index.html', `sin tarjeta: ${p.nombre}`);
-if (!index.includes('id="p-colchon"') || !index.includes('$799.999')) err('index.html', 'falta la promoción del colchón');
+if (!index.includes('id="p-colchon"') || !index.includes(precio(COLCHON.precio))) err('index.html', 'falta el colchón destacado con su precio');
 const { origen } = JSON.parse(fs.readFileSync('src/data/fotos.json', 'utf8'));
 if (origen !== 'assets') err('fotos.json', `las fotos salen de «${origen}» (¿quedaron fotos de prueba?): corre npm run fotos`);
 
