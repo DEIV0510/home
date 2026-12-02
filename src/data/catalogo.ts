@@ -93,7 +93,7 @@ export const PRODUCTOS: Producto[] = [
  * Colchón destacado. Cambiado por el cliente el 2026-12-01: «Colchón Premium pillow doble, 40 cm,
  * 999.990, 1.40 × 1.90» (antes: «Colchones ortopédicos y semiortopédicos», $799.999, del brief).
  * `alto`: 40 cm (el cliente escribió «de ancho» y confirmó el mismo día que es el alto).
- * Garantía y envío vienen de la promoción del brief (docs/PENDIENTES.md: confirmar).
+ * Garantía de 5 años y envío gratis: confirmados por el cliente el 2026-12-01.
  */
 export const COLCHON = {
   id: 'colchon',
