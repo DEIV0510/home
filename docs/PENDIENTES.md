@@ -4,7 +4,7 @@
 
 - [x] ~~Fotos de las 16 salas~~ — llegaron el 2026-11-26 (todas con nombre y precio del brief).
 - [ ] **Colchón** (cambiado por el cliente el 2026-12-01 a «Colchón Premium Pillow doble», $999.990,
-      1.40 × 1.90 m): confirmar que los «40 cm» son el alto (se muestra así), si siguen la garantía de
+      1.40 × 1.90 m, alto de 40 cm confirmado el mismo día): confirmar si siguen la garantía de
       5 años y el envío gratis de la promoción anterior, y que las 6 fotos son de este colchón.
 - [ ] **Confirmar la forma de las salas** (filtro «Salas en L»): se clasificaron mirando las fotos
       (sofá con chaise o esquinero = en L; 18 de 26). Sin etiqueta: Dubai, Roma, Tokio, Miami,
