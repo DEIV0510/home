@@ -1,7 +1,7 @@
 // Pruebas de interacción con Chrome real contra el build (serve-dist). Uso:
 //   node scripts/qa/interaccion.mjs [url]
 // Cubre: catálogo completo y precios exactos, cada enlace de WhatsApp (número, mensaje
-// codificado y texto esperado), filtros, buscador, orden, colchón, hoja de líneas,
+// codificado y texto esperado), filtros, buscador, orden, anchos de bases cama, colchón, líneas,
 // visor, menú móvil, botón atrás, anclas con filtros, flotante, pantalla de carga, sin JS.
 import { chromium } from 'playwright-core';
 import { PRODUCTOS, COLCHON } from '../../src/data/catalogo.ts';
@@ -25,6 +25,23 @@ const BRIEF = [
   ['Sala Múnich', '$1.699.999'], ['Sala huevo', '$2.129.999'], ['Sala Milán', '$2.199.999'], ['Sala huevo con carro', '$2.299.999'],
   ['Sala Milán 2.0', '$2.399.999'], ['Sala Oslo', '$1.149.999'],
   ['Sofá cama de 1.50 m de ancho', '$1.249.999'], ['Sofá cama de 1.80 m de ancho', '$1.299.999'],
+];
+
+// Las 13 bases cama del catálogo en PDF del cliente: [nombre, 100 cm, 120 cm, 140 cm].
+const CAMAS = [
+  ['Base cama capitoneada con luces LED', 840000, 850000, 870000],
+  ['Base cama espejo en “M” con piecero', 980000, 1050000, 1050000],
+  ['Base cama nube rayada', 950000, 960000, 990000],
+  ['Base cama nube en almeja', 950000, 960000, 990000],
+  ['Base cama en “M” con espejo', 840000, 850000, 870000],
+  ['Base cama trenzada con luces LED y espejo', 1000000, 1050000, 1070000],
+  ['Base cama trenzada con piecero', 980000, 1050000, 1050000],
+  ['Base cama trenzada', 770000, 800000, 830000],
+  ['Base cama Reina', 830000, 850000, 870000],
+  ['Base cama triángulo', 800000, 820000, 850000],
+  ['Base cama capitoneada cuadrada', 680000, 700000, 750000],
+  ['Base cama rajada con piecero', 810000, 830000, 860000],
+  ['Base cama capitoneada con copete', 680000, 700000, 720000],
 ];
 
 const navegador = await chromium.launch({ executablePath: CHROME, headless: true });
@@ -99,11 +116,29 @@ for (const [nombre, valor] of BRIEF) {
 }
 prueba(new Set(tarjetas.map((t) => t.id)).size === tarjetas.length, 'hay productos duplicados');
 prueba(tarjetas.filter((t) => t.cat === 'sofas-cama').length === 2, 'sofás cama ≠ 2');
-prueba(!tarjetas.some((t) => /base-cama|sala-l-baul-.*sofa-cama/.test(t.id)), 'quedó una base cama o un combo (los quitó el cliente)');
+prueba(!tarjetas.some((t) => /sala-l-baul-.*sofa-cama/.test(t.id)), 'quedó un combo de sala y sofá cama (los quitó el cliente)');
+// Bases cama: los 13 modelos con sus tres precios, a la vista sin tocar nada.
+const camas = await page.$$eval('[data-producto][data-cat="bases-cama"]', (els) =>
+  els.map((e) => ({
+    nombre: e.dataset.nombre,
+    titular: e.querySelector('.tarjeta__precio').textContent.replace(/\s+/g, ' ').trim(),
+    opciones: [...e.querySelectorAll('.medidas__op')].map((o) => [o.querySelector('input').value, o.querySelector('.medidas__precio').textContent.trim()]),
+    marcadas: e.querySelectorAll('input:checked').length,
+  })),
+);
+prueba(camas.length === 13, `bases cama: hay ${camas.length}, deben ser 13`);
+for (const [nombre, ...valores] of CAMAS) {
+  const c = camas.find((x) => x.nombre === nombre);
+  prueba(c, `falta «${nombre}»`);
+  if (!c) continue;
+  prueba(c.titular === `Desde ${precio(valores[0])}`, `«${nombre}»: ${c.titular}`);
+  prueba(JSON.stringify(c.opciones) === JSON.stringify([100, 120, 140].map((cm, i) => [String(cm), precio(valores[i])])), `anchos de «${nombre}»: ${JSON.stringify(c.opciones)}`);
+  prueba(c.marcadas === 0, `«${nombre}»: llega con un ancho marcado`);
+}
 for (const p of PRODUCTOS) {
   const t = tarjetas.find((x) => x.id === p.id);
   if (!t) continue;
-  const esperado = mensajeQuiero({ articulo: p.articulo, nombre: p.nombre, precio: precio(p.precio) });
+  const esperado = mensajeQuiero({ articulo: p.articulo, nombre: p.nombre, precio: precio(p.precio), desde: Boolean(p.medidas) });
   prueba(textoWa(t.quiero) === esperado, `mensaje «Quiero este» de ${p.nombre}: ${textoWa(t.quiero)}`);
 }
 // Mensaje del brief, literal.
@@ -136,6 +171,7 @@ const ESPERA = {
   'en-l': PRODUCTOS.filter((p) => p.etiquetas?.includes('en-l')).length,
   'sofas-cama': 2,
   colchones: 1,
+  'bases-cama': 13,
 };
 for (const [f, n] of Object.entries(ESPERA)) {
   await page.click(`[data-filtro="${f}"]`);
@@ -157,6 +193,8 @@ for (const [q, esperado] of [
   ['milan 2', ['Sala Milán 2.0']],
   ['colchon', ['Colchón Premium Pillow doble']],
   ['pillow', ['Colchón Premium Pillow doble']],
+  ['luces led', ['Base cama capitoneada con luces LED', 'Base cama trenzada con luces LED y espejo']],
+  ['triangulo', ['Base cama triángulo']],
   ['comedor', ['comedores']],
 ]) {
   await page.fill('[data-buscar-input]', q);
@@ -191,6 +229,33 @@ await page.waitForTimeout(600);
 const datosColchon = await page.textContent('#p-colchon');
 prueba(datosColchon.includes(COLCHON.medida) && datosColchon.includes(COLCHON.alto), 'colchón: faltan la medida o el alto');
 prueba(!(await page.$('#p-colchon input[type=radio]')), 'colchón: quedó el selector de tipo');
+
+// ── 6a. Bases cama: elegir el ancho ────────────────────────────────────────────────────
+{
+  const leer = () =>
+    page.$eval('#p-base-cama-trenzada', (e) => ({
+      titular: e.querySelector('.tarjeta__precio').innerText.replace(/\s+/g, ' ').trim(),
+      quiero: e.querySelector('[data-quiero]').href,
+      consulta: e.querySelector('[data-consulta]').dataset.mensaje,
+    }));
+  const antes = await leer();
+  prueba(textoWa(antes.quiero) === 'Hola, estoy interesado en la Base cama trenzada (desde $770.000) de HOME PREMIUM. ¿Me pueden brindar más información y disponibilidad?', `base sin ancho: ${textoWa(antes.quiero)}`);
+  await page.$eval('#p-base-cama-trenzada', (e) => e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }));
+  await page.waitForTimeout(400);
+  await page.click('#p-base-cama-trenzada .medidas__op:nth-of-type(2)');
+  const con = await leer();
+  prueba(con.titular === '$800.000', `base 120 cm: precio ${con.titular}`);
+  prueba(textoWa(con.quiero) === 'Hola, estoy interesado en la Base cama trenzada (120 cm) de $800.000 de HOME PREMIUM. ¿Me pueden brindar más información y disponibilidad?', `base 120 cm: ${textoWa(con.quiero)}`);
+  prueba(con.consulta === 'Hola, quisiera consultar por la Base cama trenzada (120 cm) de $800.000 de HOME PREMIUM.', `base 120 cm, consulta: ${con.consulta}`);
+  await page.click('#p-base-cama-trenzada [data-visor]');
+  await page.waitForTimeout(450);
+  prueba((await page.textContent('[data-visor-precio]')) === '$800.000 · 120 cm', 'base: el visor no muestra el ancho elegido');
+  prueba(textoWa(await page.$eval('[data-visor-cta]', (a) => a.href)).includes('(120 cm) de $800.000'), 'base: el visor no lleva el ancho al mensaje');
+  await page.goBack();
+  await page.waitForTimeout(400);
+  const otra = await page.$eval('#p-base-cama-reina', (e) => e.querySelector('.tarjeta__precio').innerText.replace(/\s+/g, ' ').trim());
+  prueba(otra === 'Desde $830.000', `elegir un ancho cambió otra base: ${otra}`);
+}
 
 // ── 6b. Carta plegable (celular) y carrusel ────────────────────────────────────────────
 await page.evaluate(() => scrollTo(0, 0));
@@ -305,7 +370,7 @@ await ctx.close();
   const { ctx, page } = await nueva({ viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 });
   await page.goto(URL_BASE);
   await listo(page);
-  prueba((await visibles(page, '.cab__nav a')) === 6, 'escritorio: el menú no muestra 6 enlaces');
+  prueba((await visibles(page, '.cab__nav a')) === 7, 'escritorio: el menú no muestra 7 enlaces');
   prueba(await page.isVisible('.cab__cta'), 'escritorio: falta «Consultar por WhatsApp»');
   prueba(!(await page.isVisible('[data-abrir-menu]')), 'escritorio: se ve el botón Menú');
   await ctx.close();

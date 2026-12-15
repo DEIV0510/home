@@ -32,7 +32,7 @@ p{font-size:21px;letter-spacing:.02em;color:rgba(245,241,233,.85)}
 </style></head><body>
 <div class="izq"><img class="emblema" src="${archivo(marca.emblema.webp.at(-2)[0])}">
 <div><h1>Tu hogar<br>merece algo<em>extraordinario</em></h1></div>
-<p>Salas · Sofás cama · Colchones</p></div>
+<p>Salas · Sofás cama · Colchones · Bases cama</p></div>
 <div class="der"><span class="marco"></span><img class="foto" src="${foto(HEROE.principal)}"></div>
 </body></html>`;
 

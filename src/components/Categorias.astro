@@ -40,7 +40,7 @@ const mensaje = `Hola, quisiera conocer los ${nombres.map((n) => n.toLowerCase()
         mosaicos.map((c, i) => (
           <li class="revela" style={`--retraso:${i * 90}ms`}>
             <a class="cat" href={`#${c.id}`} data-ir-grupo={c.id}>
-              <Foto foto={c.foto!} alt="" sizes={i === 0 ? '(min-width: 768px) 58vw, 100vw' : '(min-width: 768px) 40vw, 50vw'} class="cat__foto" />
+              <Foto foto={c.foto!} alt="" sizes={i === 0 || i === 3 ? '(min-width: 768px) 58vw, 100vw' : '(min-width: 768px) 40vw, 50vw'} class="cat__foto" />
               <span class="cat__texto">
                 <span class="cat__nombre titular">{c.nombre}</span>
                 {c.meta && <span class="cat__meta cifra">{c.meta}</span>}
@@ -94,17 +94,20 @@ const mensaje = `Hola, quisiera conocer los ${nombres.map((n) => n.toLowerCase()
     height: 18px;
   }
 
-  /* Celular: la primera a todo el ancho y las demás de a dos. Escritorio con 3: la primera
-     grande a la izquierda y las otras dos apiladas a la derecha. */
+  /* Celular: la primera a todo el ancho y las demás de a dos (con 4, la última también va a todo
+     el ancho). Escritorio con 4: dos filas en zigzag, grande-chica y chica-grande; con 3: la
+     primera grande a la izquierda y las otras dos apiladas a la derecha. */
   .cats__rejilla {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
-  .cats__rejilla > li:first-child {
+  .cats__rejilla > li:first-child,
+  .cats__rejilla--4 > li:last-child {
     grid-column: 1 / -1;
   }
-  .cats__rejilla > li:first-child .cat {
+  .cats__rejilla > li:first-child .cat,
+  .cats__rejilla--4 > li:last-child .cat {
     aspect-ratio: 16 / 10;
   }
   .cat {
@@ -130,6 +133,8 @@ const mensaje = `Hola, quisiera conocer los ${nombres.map((n) => n.toLowerCase()
     width: 100%;
     height: 100%;
     object-fit: cover;
+    /* Un zoom mínimo deja fuera el filo blanco que traen algunas fotos en el borde. */
+    transform: scale(1.035);
     transition: transform 1.2s var(--ease);
   }
   .cat::before {
@@ -171,7 +176,7 @@ const mensaje = `Hola, quisiera conocer los ${nombres.map((n) => n.toLowerCase()
   }
   @media (hover: hover) {
     .cat:hover :global(.cat__foto img) {
-      transform: scale(1.05);
+      transform: scale(1.08);
     }
     .cat:hover .cat__ir :global(svg) {
       transform: translateX(5px);
@@ -223,6 +228,21 @@ const mensaje = `Hola, quisiera conocer los ${nombres.map((n) => n.toLowerCase()
     }
     .cats__rejilla--3 > li:not(:first-child) .cat {
       aspect-ratio: 16 / 10;
+    }
+    .cats__rejilla--4 {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      grid-auto-rows: clamp(280px, 28vw, 390px);
+    }
+    .cats__rejilla--4 > li:nth-child(1),
+    .cats__rejilla--4 > li:nth-child(4) {
+      grid-column: span 7;
+    }
+    .cats__rejilla--4 > li:nth-child(2),
+    .cats__rejilla--4 > li:nth-child(3) {
+      grid-column: span 5;
+    }
+    .cats__rejilla--4 > li:nth-child(n) .cat {
+      aspect-ratio: auto;
     }
     .consulta {
       grid-template-columns: 1fr auto;

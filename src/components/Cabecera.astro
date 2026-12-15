@@ -226,7 +226,8 @@ const general = wa(LINEA_PRINCIPAL.internacional, MENSAJES.general);
       display: none;
     }
   }
-  @media (min-width: 1180px) {
+  /* 1260: desde aquí caben en una línea los 7 enlaces, el emblema y el botón de WhatsApp. */
+  @media (min-width: 1260px) {
     .cab__logo {
       width: 56px;
       height: 56px;
@@ -237,7 +238,7 @@ const general = wa(LINEA_PRINCIPAL.internacional, MENSAJES.general);
     }
     .cab__nav ul {
       display: flex;
-      gap: clamp(18px, 2.2vw, 34px);
+      gap: clamp(18px, calc(5.6vw - 52px), 34px);
     }
     .cab__nav a {
       position: relative;
@@ -247,6 +248,7 @@ const general = wa(LINEA_PRINCIPAL.internacional, MENSAJES.general);
       letter-spacing: 0.12em;
       text-transform: uppercase;
       color: rgb(245 241 233 / 0.86);
+      white-space: nowrap;
       transition: color 0.3s;
     }
     .cab__nav a::after {

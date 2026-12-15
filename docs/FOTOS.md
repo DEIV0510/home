@@ -32,9 +32,9 @@ producto pasa solo de la carta al carrusel de fotos.
 (`_material-cliente/`, no se suben al repositorio). La relación diapositiva → producto, con la huella
 de cada archivo, está en [assets/ORIGEN.md](../assets/ORIGEN.md).
 
-## Estado (2026-12-01)
+## Estado (2026-12-15)
 
-Las **26 salas**, los 2 sofás cama y el colchón tienen foto. Las 16 salas que faltaban y 6 fotos
+Las **26 salas**, los 2 sofás cama, el colchón y las **13 bases cama** tienen foto. Las 16 salas que faltaban y 6 fotos
 de colchón llegaron por WhatsApp el 2026-11-26 ([assets/ORIGEN-WHATSAPP-2026-11-26.md](../assets/ORIGEN-WHATSAPP-2026-11-26.md));
 cada foto de sala trae impresos su nombre y precio, y los 16 coinciden con el brief.
 
@@ -43,7 +43,7 @@ la foto, y algunas tienen un encuadre propio en la tarjeta (`FOCO` en `src/lib/s
 no cortar el nombre. El visor siempre muestra la foto completa.
 
 Material que llegó y no está en el sitio (en `_material-cliente/`): un diseño nuevo sin nombre
-(«¡Nuevo diseño!», 1.299.000), dos muestrarios de telas y el PDF de bases cama.
+(«¡Nuevo diseño!», 1.299.000) y dos muestrarios de telas.
 
 Comedores y tocadores no tienen productos todavía: su sección invita a pedir los modelos por
 WhatsApp. Para publicarlos, agregarlos en `src/data/catalogo.ts` (categoría `comedores` o

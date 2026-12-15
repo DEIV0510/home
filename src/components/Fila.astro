@@ -14,7 +14,7 @@ interface Props {
   orden: number;
 }
 const { p, orden } = Astro.props;
-const datos = { articulo: p.articulo, nombre: p.nombre, precio: precio(p.precio) };
+const datos = { articulo: p.articulo, nombre: p.nombre, precio: precio(p.precio), desde: Boolean(p.medidas) };
 const quiero = mensajeQuiero(datos);
 const fotos = mensajeConsulta(datos, false);
 const ETIQUETAS = { compacta: 'Compacta', 'en-l': 'En L' } as const;
@@ -38,7 +38,9 @@ const etiqueta = (p.etiquetas ?? []).map((e) => ETIQUETAS[e]).join(' · ');
   <a class="fila__quiero" href={wa(LINEA_PRINCIPAL.internacional, quiero)} target="_blank" rel="noopener" data-quiero aria-label={`Quiero ${p.articulo} ${p.nombre}, ${precio(p.precio)}: escribir por WhatsApp`}>
     <span class="fila__nombre">{p.nombre}</span>
     <span class="fila__puntos" aria-hidden="true"></span>
-    <span class="fila__precio cifra" data-precio-texto>{precio(p.precio)}</span>
+    <span class="fila__precio cifra">
+      {p.medidas && 'Desde '}<span data-precio-texto>{precio(p.precio)}</span>
+    </span>
     <span class="fila__accion" aria-hidden="true">
       <span class="fila__accion-texto">Quiero este</span>
       <Icono nombre="flecha" />

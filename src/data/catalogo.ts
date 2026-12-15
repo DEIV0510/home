@@ -9,8 +9,14 @@
 //   chaise o esquinero = «en L»; curvas o de sofá + poltronas, sin etiqueta.
 // · Este archivo lo leen también los scripts de Node (tipos borrables, sin imports).
 
-export type CategoriaId = 'salas' | 'sofas-cama' | 'colchones' | 'comedores' | 'tocadores';
+export type CategoriaId = 'salas' | 'sofas-cama' | 'colchones' | 'bases-cama' | 'comedores' | 'tocadores';
 export type Etiqueta = 'en-l' | 'compacta';
+
+/** Precio por ancho: el catálogo de bases cama dice «MEDIDA: 100, 120, 140» (cm). */
+export interface Medida {
+  cm: number;
+  precio: number;
+}
 
 export interface Producto {
   id: string;
@@ -18,8 +24,10 @@ export interface Producto {
   categoria: CategoriaId;
   /** Artículo para el mensaje de WhatsApp: «la Sala…», «el Sofá cama…». */
   articulo: 'la' | 'el';
-  /** Precio en pesos colombianos. */
+  /** Precio en pesos colombianos. Con `medidas`, el menor («Desde»). */
   precio: number;
+  /** Si el precio cambia con el ancho: la tarjeta muestra los tres y deja elegir. */
+  medidas?: Medida[];
   etiquetas?: Etiqueta[];
   /** De dónde salió el dato: el brief escrito o el catálogo en PowerPoint (diapositiva). */
   origen: string;
@@ -36,6 +44,7 @@ export const CATEGORIAS: Categoria[] = [
   { id: 'salas', nombre: 'Salas', portada: 'sala-l' },
   { id: 'sofas-cama', nombre: 'Sofás cama', portada: 'sofa-cama-180' },
   { id: 'colchones', nombre: 'Colchones', portada: 'colchon' },
+  { id: 'bases-cama', nombre: 'Bases cama', portada: 'base-cama-espejo-m-piecero' },
   { id: 'comedores', nombre: 'Comedores' },
   { id: 'tocadores', nombre: 'Tocadores' },
 ];
@@ -51,6 +60,7 @@ const sala = (id: string, nombre: string, precio: number, origen: string, etique
 });
 
 const PPT_SALAS = 'Catálogo de salas (PowerPoint), diapositiva';
+const PDF_CAMAS = 'Catálogo de bases cama (PDF del cliente, 2026-12-15), página';
 const WA = 'foto por WhatsApp 2026-11-26 (assets/ORIGEN-WHATSAPP-2026-11-26.md)';
 
 export const PRODUCTOS: Producto[] = [
@@ -85,9 +95,38 @@ export const PRODUCTOS: Producto[] = [
   // ── Sofás cama ──
   { id: 'sofa-cama-150', nombre: 'Sofá cama de 1.50 m de ancho', categoria: 'sofas-cama', articulo: 'el', precio: 1249999, origen: `brief + ${PPT_SALAS} 16` },
   { id: 'sofa-cama-180', nombre: 'Sofá cama de 1.80 m de ancho', categoria: 'sofas-cama', articulo: 'el', precio: 1299999, origen: `brief + ${PPT_SALAS} 17` },
+
+  // ── Bases cama: los 13 modelos del catálogo, con su precio por ancho (100 / 120 / 140 cm) ──
+  ...(
+    [
+      ['base-cama-capitoneada-luces-led', 'Base cama capitoneada con luces LED', [840000, 850000, 870000], 3],
+      ['base-cama-espejo-m-piecero', 'Base cama espejo en “M” con piecero', [980000, 1050000, 1050000], 4],
+      ['base-cama-nube-rayada', 'Base cama nube rayada', [950000, 960000, 990000], 5],
+      ['base-cama-nube-almeja', 'Base cama nube en almeja', [950000, 960000, 990000], 6],
+      ['base-cama-m-espejo', 'Base cama en “M” con espejo', [840000, 850000, 870000], 7],
+      ['base-cama-trenzada-led-espejo', 'Base cama trenzada con luces LED y espejo', [1000000, 1050000, 1070000], 8],
+      ['base-cama-trenzada-piecero', 'Base cama trenzada con piecero', [980000, 1050000, 1050000], 9],
+      ['base-cama-trenzada', 'Base cama trenzada', [770000, 800000, 830000], 10],
+      ['base-cama-reina', 'Base cama Reina', [830000, 850000, 870000], 11],
+      ['base-cama-triangulo', 'Base cama triángulo', [800000, 820000, 850000], 12],
+      ['base-cama-capitoneada-cuadrada', 'Base cama capitoneada cuadrada', [680000, 700000, 750000], 13],
+      ['base-cama-rajada-piecero', 'Base cama rajada con piecero', [810000, 830000, 860000], 14],
+      ['base-cama-capitoneada-copete', 'Base cama capitoneada con copete', [680000, 700000, 720000], 15],
+    ] as const
+  ).map(
+    ([id, nombre, precios, pagina]): Producto => ({
+      id,
+      nombre,
+      categoria: 'bases-cama',
+      articulo: 'la',
+      precio: Math.min(...precios),
+      medidas: [100, 120, 140].map((cm, i) => ({ cm, precio: precios[i] })),
+      origen: `${PDF_CAMAS} ${pagina}`,
+    }),
+  ),
 ];
-// Fuera del sitio por decisión del cliente (2026-11-09), aunque estén en los PowerPoint: las 13
-// bases cama y los combos «Sala L baúl (especial) y sofá cama». No volver a agregarlos sin su OK.
+// Las bases cama se quitaron el 2026-11-09 y el cliente pidió agregarlas el 2026-12-15. Siguen
+// fuera los combos «Sala L baúl (especial) y sofá cama»: no agregarlos sin su OK.
 
 /**
  * Colchón destacado. Cambiado por el cliente el 2026-12-01: «Colchón Premium pillow doble, 40 cm,

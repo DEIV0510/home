@@ -2,7 +2,9 @@
 // Tarjeta de producto CON foto (los que aún no tienen foto van en la carta de precios,
 // Fila.astro). Sin caja: la foto manda; debajo, nombre, precio y una sola acción.
 //   · «Quiero este» → WhatsApp directo a la línea principal con el mensaje del brief.
-//   · Ícono de WhatsApp sobre la foto → elegir línea (app.ts); sin JS va a la línea principal.
+//   · Ícono de WhatsApp → elegir línea (app.ts); sin JS va a la línea principal.
+//   · Con `medidas` (bases cama): «Desde» y los anchos con su precio; al elegir uno, app.ts pone
+//     el precio exacto y la medida en los mensajes. Sin JS los tres precios se leen igual.
 //   · Tocar la foto abre el visor con todas las fotos completas.
 import Foto from './Foto.astro';
 import Icono from './Icono.astro';
@@ -20,7 +22,7 @@ interface Props {
 const { p, orden } = Astro.props;
 const fotos = fotosDe(p.id);
 const foto = fotos[0]!;
-const datos = { articulo: p.articulo, nombre: p.nombre, precio: precio(p.precio) };
+const datos = { articulo: p.articulo, nombre: p.nombre, precio: precio(p.precio), desde: Boolean(p.medidas) };
 const quiero = mensajeQuiero(datos);
 const consulta = mensajeConsulta(datos, true);
 const ETIQUETAS = { compacta: 'Compacta', 'en-l': 'En L' } as const;
@@ -41,7 +43,7 @@ const etiqueta = (p.etiquetas ?? []).map((e) => ETIQUETAS[e]).join(' · ');
   data-nombre={p.nombre}
   data-articulo={p.articulo}
 >
-  <div class="tarjeta__media">
+  <div class="tarjeta__media" data-media={p.categoria}>
     <button type="button" class="tarjeta__ver" data-visor={p.id} aria-label={`Ver ${fotos.length > 1 ? `las ${fotos.length} fotos` : 'la foto'}: ${p.nombre}`}>
       <Foto foto={foto} alt={p.nombre} sizes="(min-width: 1024px) 380px, 80vw" foco={FOCO[p.id]} />
     </button>
@@ -57,7 +59,30 @@ const etiqueta = (p.etiquetas ?? []).map((e) => ETIQUETAS[e]).join(' · ');
     <h4 class="tarjeta__nombre">{p.nombre}</h4>
     {etiqueta && <p class="tarjeta__etiqueta">{etiqueta}</p>}
     <div class="tarjeta__pie">
-      <p class="tarjeta__precio cifra" data-precio-texto>{precio(p.precio)}</p>
+      <p class="tarjeta__precio cifra">
+        {p.medidas && (
+          <span class="tarjeta__desde" data-desde>
+            Desde
+          </span>
+        )}
+        <span data-precio-texto>{precio(p.precio)}</span>
+      </p>
+      {
+        p.medidas && (
+          <fieldset class="medidas">
+            <legend class="sr">Ancho de la {p.nombre}</legend>
+            {p.medidas.map((m) => (
+              <label class="medidas__op">
+                <input type="radio" name={`ancho-${p.id}`} value={m.cm} data-medida-precio={m.precio} autocomplete="off" />
+                <span class="medidas__caja cifra">
+                  <span class="medidas__cm">{m.cm} cm</span>
+                  <span class="medidas__precio">{precio(m.precio)}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+        )
+      }
       <a class="tarjeta__quiero" href={wa(LINEA_PRINCIPAL.internacional, quiero)} target="_blank" rel="noopener" data-quiero>
         <span>Quiero este</span>
         <Icono nombre="flecha" />
@@ -90,6 +115,10 @@ const etiqueta = (p.etiquetas ?? []).map((e) => ETIQUETAS[e]).join(' · ');
     aspect-ratio: 4 / 3;
     overflow: hidden;
     background: var(--marfil-2);
+  }
+  /* Las fotos de bases cama son casi cuadradas: en 4:3 se cortaría el espaldar o el piecero. */
+  .tarjeta__media[data-media='bases-cama'] {
+    aspect-ratio: 10 / 9;
   }
   .tarjeta__ver {
     display: block;
@@ -168,7 +197,8 @@ const etiqueta = (p.etiquetas ?? []).map((e) => ETIQUETAS[e]).join(' · ');
     padding-top: 14px;
     border-top: 1px solid var(--linea);
   }
-  .tarjeta__pie .tarjeta__precio {
+  .tarjeta__pie .tarjeta__precio,
+  .medidas {
     grid-column: 1 / -1;
   }
   /* Aire mínimo sobre la línea del pie aunque no sobre espacio. */
@@ -178,6 +208,71 @@ const etiqueta = (p.etiquetas ?? []).map((e) => ETIQUETAS[e]).join(' · ');
   .tarjeta__precio {
     font: 600 1.1875rem/1 var(--font-texto);
     letter-spacing: 0.01em;
+  }
+  .tarjeta__desde {
+    margin-right: 4px;
+    color: var(--gris-tinta);
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+  /* Anchos con su precio: tres casillas unidas por la misma línea. */
+  .medidas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    min-width: 0;
+  }
+  .medidas__op {
+    position: relative;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .medidas__op + .medidas__op {
+    margin-left: -1px;
+  }
+  .medidas__op input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .medidas__caja {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 6px;
+    min-height: 52px;
+    border: 1px solid var(--linea);
+    line-height: 1;
+    transition:
+      background-color 0.25s var(--ease),
+      color 0.25s var(--ease),
+      border-color 0.25s var(--ease);
+  }
+  .medidas__cm {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .medidas__precio {
+    color: var(--gris-tinta);
+    font-size: 0.75rem;
+    transition: color 0.25s var(--ease);
+  }
+  .medidas__op input:checked + .medidas__caja {
+    position: relative;
+    background: var(--noche);
+    border-color: var(--noche);
+    color: var(--marfil);
+  }
+  .medidas__op input:checked + .medidas__caja .medidas__precio {
+    color: var(--oro-claro);
+  }
+  .medidas__op input:focus-visible + .medidas__caja {
+    position: relative;
+    outline: 2px solid var(--oro);
+    outline-offset: 2px;
   }
   .tarjeta__quiero {
     position: relative;
@@ -238,6 +333,10 @@ const etiqueta = (p.etiquetas ?? []).map((e) => ETIQUETAS[e]).join(' · ');
     .tarjeta__consulta:hover {
       background: var(--carbon);
       color: var(--oro);
+    }
+    .medidas__op:hover .medidas__caja {
+      position: relative;
+      border-color: var(--carbon);
     }
   }
   @media (min-width: 1024px) {

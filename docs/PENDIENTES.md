@@ -6,6 +6,11 @@
 - [ ] **Colchón** (cambiado por el cliente el 2026-12-01 a «Colchón Premium Pillow doble», $999.990,
       1.40 × 1.90 m; el mismo día confirmó el alto de 40 cm, la garantía de 5 años y el envío
       gratis): falta confirmar que las 6 fotos son de este colchón.
+- [ ] **Bases cama** (agregadas a pedido del cliente el 2026-12-15, 13 modelos del PDF): confirmar
+      si el precio incluye el colchón que sale en las fotos (el catálogo no lo dice; en el sitio
+      tampoco), y dos precios que se repiten: «Espejo en “M” con piecero» y «Trenzada con piecero»
+      cuestan lo mismo en 120 y en 140 cm ($1.050.000). En las fotos de Reina y Triángulo se lee
+      otra marca en el colchón («Mundo del Colchón»): pedir otra foto si no quieren que salga.
 - [ ] **Confirmar la forma de las salas** (filtro «Salas en L»): se clasificaron mirando las fotos
       (sofá con chaise o esquinero = en L; 18 de 26). Sin etiqueta: Dubai, Roma, Tokio, Miami,
       Múnich, cubo grande, huevo y huevo con carro. «Salas compactas»: solo la cubo pequeña.
@@ -22,8 +27,8 @@
 
 ## Antes de publicar
 
-- [ ] Conectar el repositorio a Vercel (o el hosting elegido). Con Vercel, cada push a `main`
-      publica.
+- [x] ~~Conectar el repositorio a Vercel~~ — https://home-rho-two-40.vercel.app (cada push a `main`
+      publica).
 - [ ] Dominio definitivo y variable `SITE_URL` (canonical, Open Graph absoluto, sitemap).
 - [ ] Con el dominio estable en HTTPS, considerar `includeSubDomains; preload` en HSTS
       (`scripts/encabezados.mjs`), solo si todos los subdominios tienen HTTPS.
@@ -31,10 +36,11 @@
 
 ## Decisiones
 
-- **Fuera del sitio por decisión del cliente (2026-11-09):** las 13 bases cama del PowerPoint
-  «CATALOGO BASE CAMAS» y los combos «Sala L baúl y sofá cama» y «Sala L baúl especial y sofá
-  cama» (diapositivas 4 y 5 del catálogo de salas). El material sigue en `_material-cliente/`
-  (el 2026-11-26 llegó también la versión en PDF de las bases cama; no se agregó).
+- **Fuera del sitio por decisión del cliente (2026-11-09):** los combos «Sala L baúl y sofá cama»
+  y «Sala L baúl especial y sofá cama» (diapositivas 4 y 5 del catálogo de salas). Las bases cama,
+  que también se habían quitado, volvieron el 2026-12-15 a pedido suyo.
+- Bases cama: sin ancho elegido, el precio es «Desde» y el mensaje también; al elegirlo salen el
+  precio exacto y la medida en el WhatsApp.
 - «Quiero este» va directo a la Línea 1; «Consultar» y el botón flotante dejan elegir línea
   (`LINEA_PRINCIPAL` en `src/lib/empresa.ts`).
 - Portada: Sala Múnich (pedida por el cliente el 2026-12-01) y Sala cubo grande (foto 2), en

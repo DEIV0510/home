@@ -29,8 +29,15 @@ const FILTROS = [
   { id: 'en-l', texto: 'Salas en L', n: salas.filter((p) => p.etiquetas?.includes('en-l')).length },
   { id: 'sofas-cama', texto: 'Sofás cama', n: de('sofas-cama').length },
   { id: 'colchones', texto: 'Colchones', n: 1 },
+  { id: 'bases-cama', texto: 'Bases cama', n: de('bases-cama').length },
 ];
-const GRUPOS: { id: CategoriaId; nota?: string }[] = [{ id: 'salas' }, { id: 'sofas-cama' }, { id: 'colchones' }];
+/** `nota`: va junto al «desde $…» del grupo. */
+const GRUPOS: { id: CategoriaId; nota?: string }[] = [
+  { id: 'salas' },
+  { id: 'sofas-cama' },
+  { id: 'colchones' },
+  { id: 'bases-cama', nota: 'según el ancho' },
+];
 const OTROS: CategoriaId[] = ['comedores', 'tocadores'];
 const modelos = (n: number) => `${n} ${n === 1 ? 'modelo' : 'modelos'}`;
 let orden = 0;
@@ -95,10 +102,9 @@ let orden = 0;
                   {nombreCat(g.id)}
                 </h3>
                 <span class="grupo__n cifra" data-grupo-n>
-                  {g.id === 'colchones' ? '1.40 × 1.90 m' : resumen(lista)}
+                  {g.id === 'colchones' ? '1.40 × 1.90 m' : [resumen(lista), g.nota].filter(Boolean).join(', ')}
                 </span>
               </div>
-              {g.nota && <p class="grupo__nota">{g.nota}</p>}
               {g.id === 'colchones' ? <Colchon /> : <Coleccion lista={lista} nombre={nombreCat(g.id)} inicio={inicio} />}
             </section>
           );
@@ -127,7 +133,7 @@ let orden = 0;
                   <p class="otro__texto">Pregunta por los modelos y precios disponibles.</p>
                   <a class="btn btn--tinta" href={wa(LINEA_PRINCIPAL.internacional, mensaje)} target="_blank" rel="noopener" data-lineas data-mensaje={mensaje}>
                     <Icono nombre="whatsapp" />
-                    <span>Ver modelos por WhatsApp</span>
+                    <span>Ver modelos</span>
                   </a>
                 </article>
               );
@@ -346,12 +352,6 @@ let orden = 0;
   .grupo__n {
     color: var(--gris-tinta);
     font-size: 0.9375rem;
-    white-space: nowrap;
-  }
-  .grupo__nota {
-    margin: -10px 0 20px;
-    font-size: 0.9375rem;
-    color: var(--gris-tinta);
   }
   @media (min-width: 1024px) {
     .catalogo__cab-fila {

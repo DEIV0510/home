@@ -38,4 +38,6 @@ WhatsApp.
 - «Quiero este» en cada producto, directo a WhatsApp con el mensaje del brief.
 - «Consultar», el botón flotante y la cabecera dejan elegir línea (1 o 2).
 - Productos sin foto: en la carta, la fila entera es «Quiero este» y la cámara pide las fotos.
+- Bases cama: los tres anchos con su precio en la tarjeta; al elegir uno cambian el precio y el
+  mensaje.
 - Colchón: tarjeta especial con precio, medida, alto, garantía, envío gratis y sus fotos en el visor.

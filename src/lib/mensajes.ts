@@ -1,5 +1,5 @@
 // Mensajes de WhatsApp. Este archivo lo usan las páginas (HTML ya armado) y el navegador
-// (cuando el visitante elige medida, tipo de colchón o línea): el texto es el mismo en ambos.
+// (cuando el visitante elige medida o línea): el texto es el mismo en ambos.
 // Sin imports de datos: recibe todo por parámetro.
 
 export const MARCA = 'HOME PREMIUM';
@@ -12,9 +12,14 @@ export interface DatosMensaje {
   nombre: string;
   /** Precio ya formateado ($1.299.999). */
   precio: string;
+  /** Ancho elegido en cm (bases cama). */
+  medida?: number;
+  /** Con varias medidas y ninguna elegida: el precio es «desde». */
+  desde?: boolean;
 }
 
-const pieza = (d: DatosMensaje) => `${d.articulo} ${d.nombre} de ${d.precio}`;
+const pieza = (d: DatosMensaje) =>
+  d.desde ? `${d.articulo} ${d.nombre} (desde ${d.precio})` : `${d.articulo} ${d.nombre}${d.medida ? ` (${d.medida} cm)` : ''} de ${d.precio}`;
 
 /** «QUIERO ESTE» — el texto del brief. */
 export const mensajeQuiero = (d: DatosMensaje) =>

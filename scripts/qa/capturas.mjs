@@ -43,6 +43,7 @@ for (const [nombre, opciones] of [
     ['#catalogo', '03-catalogo'],
     ['#sofas-cama', '04-sofas'],
     ['#colchones', '05-colchon'],
+    ['#bases-cama', '05b-bases'],
     ['#otros-muebles', '06-otros'],
     ['#por-que', '07-confianza'],
     ['#instagram', '08-instagram'],

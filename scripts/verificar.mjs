@@ -4,7 +4,8 @@
 // - WhatsApp: solo los dos números del cliente, mensaje presente y codificado
 // - Imágenes sin alt, sin width/height, o srcset que declara un ancho distinto al real
 // - Un solo <h1> por página; datos estructurados válidos; CSP presente
-// - Catálogo: los 26 modelos de salas del brief con su precio exacto, sofás cama, colchón;
+// - Catálogo: los 26 modelos de salas del brief con su precio exacto, sofás cama, colchón y las
+//   13 bases cama con su precio por ancho;
 //   ninguna foto de prueba publicada
 import fs from 'node:fs';
 import path from 'node:path';
@@ -118,6 +119,12 @@ for (const [nombre, valor] of Object.entries(BRIEF)) {
   if (!index.includes(`data-nombre="${nombre}"`)) err('index.html', `no se publicó «${nombre}»`);
 }
 if (PRODUCTOS.filter((p) => p.categoria === 'salas').length < 26) err('catalogo.ts', 'menos de 26 salas');
+const camas = PRODUCTOS.filter((p) => p.categoria === 'bases-cama');
+if (camas.length !== 13) err('catalogo.ts', `bases cama: ${camas.length}, deben ser 13`);
+for (const c of camas) {
+  if (c.medidas?.map((m) => m.cm).join() !== '100,120,140') err('catalogo.ts', `anchos de «${c.nombre}»`);
+  if (c.precio !== Math.min(...(c.medidas ?? []).map((m) => m.precio))) err('catalogo.ts', `«Desde» de «${c.nombre}» no es el menor precio`);
+}
 if (new Set(PRODUCTOS.map((p) => p.id)).size !== PRODUCTOS.length) err('catalogo.ts', 'ids repetidos');
 for (const p of PRODUCTOS) if (!index.includes(`id="p-${p.id}"`)) err('index.html', `sin tarjeta: ${p.nombre}`);
 if (!index.includes('id="p-colchon"') || !index.includes(precio(COLCHON.precio))) err('index.html', 'falta el colchón destacado con su precio');

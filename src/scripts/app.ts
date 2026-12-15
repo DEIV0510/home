@@ -1,8 +1,8 @@
 // HOME PREMIUM — interacción del sitio. Un solo módulo diferido, sin librerías.
 // Todo el HTML ya viene armado: este archivo solo mejora (sin JS, todo se ve y los enlaces
 // de WhatsApp funcionan). La CSP prohíbe innerHTML/eval: solo API del DOM.
-import { wa, MENSAJES } from '../lib/mensajes';
-import { normalizar } from '../lib/formato';
+import { wa, mensajeQuiero, mensajeConsulta, MENSAJES, type DatosMensaje } from '../lib/mensajes';
+import { normalizar, precio } from '../lib/formato';
 import { LINEA_PRINCIPAL } from '../lib/empresa';
 
 declare global {
@@ -213,7 +213,10 @@ if (visor) {
       }),
     );
     $('[data-visor-nombre]', visor)!.textContent = nombre;
-    $('[data-visor-precio]', visor)!.textContent = $('[data-precio-texto]', tarjeta)?.textContent ?? '';
+    // Con medidas: «Desde $770.000» o, si ya eligió el ancho, «$800.000 · 120 cm».
+    const desde = $('[data-desde]:not([hidden])', tarjeta) ? 'Desde ' : '';
+    const ancho = tarjeta.dataset.ancho ? ` · ${tarjeta.dataset.ancho} cm` : '';
+    $('[data-visor-precio]', visor)!.textContent = `${desde}${$('[data-precio-texto]', tarjeta)?.textContent ?? ''}${ancho}`;
     const quiero = $<HTMLAnchorElement>('[data-quiero]', tarjeta);
     $<HTMLAnchorElement>('[data-visor-cta]', visor)!.href = quiero?.href ?? wa(PRINCIPAL, MENSAJES.general);
     abrirCapa(visor);
@@ -497,6 +500,24 @@ if (catalogo) {
     ordenar();
   }
   if (f || q || o) aplicar();
+
+  // Ancho elegido (bases cama): precio exacto a la vista y la medida en los mensajes.
+  catalogo.addEventListener('change', (e) => {
+    const input = (e.target as Element).closest<HTMLInputElement>('input[data-medida-precio]');
+    const tarjeta = input?.closest<HTMLElement>('[data-producto]');
+    if (!input || !tarjeta) return;
+    const valor = precio(Number(input.dataset.medidaPrecio));
+    const texto = $('[data-precio-texto]', tarjeta)!;
+    texto.textContent = valor;
+    texto.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: reducido.matches ? 1 : 320, easing: 'ease-out' });
+    $('[data-desde]', tarjeta)!.hidden = true;
+    tarjeta.dataset.ancho = input.value;
+    const datos: DatosMensaje = { articulo: tarjeta.dataset.articulo as 'la' | 'el', nombre: tarjeta.dataset.nombre ?? '', precio: valor, medida: Number(input.value) };
+    $<HTMLAnchorElement>('[data-quiero]', tarjeta)!.href = wa(PRINCIPAL, mensajeQuiero(datos));
+    const consulta = $<HTMLAnchorElement>('[data-consulta]', tarjeta)!;
+    consulta.dataset.mensaje = mensajeConsulta(datos, true);
+    consulta.href = wa(PRINCIPAL, consulta.dataset.mensaje);
+  });
 
   // Carta en celular: «Ver los N modelos».
   for (const c of cartas) {
