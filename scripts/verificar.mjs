@@ -125,6 +125,15 @@ for (const c of camas) {
   if (c.medidas?.map((m) => m.cm).join() !== '100,120,140') err('catalogo.ts', `anchos de «${c.nombre}»`);
   if (c.precio !== Math.min(...(c.medidas ?? []).map((m) => m.precio))) err('catalogo.ts', `«Desde» de «${c.nombre}» no es el menor precio`);
 }
+// Comedores y tocadores (PDF del 2026-12-18): el cliente los pidió SIN precio.
+for (const [cat, n] of [['comedores', 14], ['tocadores', 17]]) {
+  const lista = PRODUCTOS.filter((p) => p.categoria === cat);
+  if (lista.length !== n) err('catalogo.ts', `${cat}: ${lista.length}, deben ser ${n}`);
+  for (const p of lista) if (p.precio !== null) err('catalogo.ts', `«${p.nombre}» lleva precio y debe ir sin precio`);
+}
+if (PRODUCTOS.some((p) => /kitty/i.test(p.nombre))) err('catalogo.ts', 'quedó el tocador Hello Kitty (marca registrada)');
+if (/el punto|\baddi\b/i.test(index)) err('index.html', 'aparece el nombre de la otra tienda del PDF');
+for (const p of PRODUCTOS.filter((x) => x.precio === null)) if (index.includes(`id="p-${p.id}"`) && /\$\d/.test(index.split(`id="p-${p.id}"`)[1].split('</article>')[0])) err('index.html', `«${p.nombre}» muestra una cifra`);
 if (new Set(PRODUCTOS.map((p) => p.id)).size !== PRODUCTOS.length) err('catalogo.ts', 'ids repetidos');
 for (const p of PRODUCTOS) if (!index.includes(`id="p-${p.id}"`)) err('index.html', `sin tarjeta: ${p.nombre}`);
 if (!index.includes('id="p-colchon"') || !index.includes(precio(COLCHON.precio))) err('index.html', 'falta el colchón destacado con su precio');

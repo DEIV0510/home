@@ -5,12 +5,13 @@
 //   · Ícono de WhatsApp → elegir línea (app.ts); sin JS va a la línea principal.
 //   · Con `medidas` (bases cama): «Desde» y los anchos con su precio; al elegir uno, app.ts pone
 //     el precio exacto y la medida en los mensajes. Sin JS los tres precios se leen igual.
+//   · Sin precio (comedores, tocadores): «Precio por WhatsApp» y el mensaje sin cifra.
 //   · Tocar la foto abre el visor con todas las fotos completas.
 import Foto from './Foto.astro';
 import Icono from './Icono.astro';
 import type { Producto } from '../data/catalogo';
 import { fotosDe } from '../lib/fotos';
-import { precio, normalizar } from '../lib/formato';
+import { precio, normalizar, SIN_PRECIO } from '../lib/formato';
 import { LINEA_PRINCIPAL } from '../lib/empresa';
 import { wa, mensajeQuiero, mensajeConsulta } from '../lib/mensajes';
 import { FOCO } from '../lib/seleccion';
@@ -22,11 +23,11 @@ interface Props {
 const { p, orden } = Astro.props;
 const fotos = fotosDe(p.id);
 const foto = fotos[0]!;
-const datos = { articulo: p.articulo, nombre: p.nombre, precio: precio(p.precio), desde: Boolean(p.medidas) };
+const datos = { articulo: p.articulo, nombre: p.nombre, detalle: p.detalle, precio: p.precio === null ? null : precio(p.precio), desde: Boolean(p.medidas) };
 const quiero = mensajeQuiero(datos);
 const consulta = mensajeConsulta(datos, true);
 const ETIQUETAS = { compacta: 'Compacta', 'en-l': 'En L' } as const;
-const etiqueta = (p.etiquetas ?? []).map((e) => ETIQUETAS[e]).join(' · ');
+const etiqueta = [...(p.etiquetas ?? []).map((e) => ETIQUETAS[e]), p.detalle].filter(Boolean).join(' · ');
 ---
 
 <article
@@ -37,7 +38,7 @@ const etiqueta = (p.etiquetas ?? []).map((e) => ETIQUETAS[e]).join(' · ');
   data-cat={p.categoria}
   data-etiquetas={(p.etiquetas ?? []).join(' ')}
   data-buscar={normalizar(`${p.nombre} ${etiqueta}`)}
-  data-precio={p.precio}
+  data-precio={p.precio ?? 0}
   data-orden={orden}
   data-foto="1"
   data-nombre={p.nombre}
@@ -59,13 +60,13 @@ const etiqueta = (p.etiquetas ?? []).map((e) => ETIQUETAS[e]).join(' · ');
     <h4 class="tarjeta__nombre">{p.nombre}</h4>
     {etiqueta && <p class="tarjeta__etiqueta">{etiqueta}</p>}
     <div class="tarjeta__pie">
-      <p class="tarjeta__precio cifra">
+      <p class:list={['tarjeta__precio cifra', { 'tarjeta__precio--consulta': p.precio === null }]}>
         {p.medidas && (
           <span class="tarjeta__desde" data-desde>
             Desde
           </span>
         )}
-        <span data-precio-texto>{precio(p.precio)}</span>
+        <span data-precio-texto>{p.precio === null ? SIN_PRECIO : precio(p.precio)}</span>
       </p>
       {
         p.medidas && (
@@ -119,6 +120,10 @@ const etiqueta = (p.etiquetas ?? []).map((e) => ETIQUETAS[e]).join(' · ');
   /* Las fotos de bases cama son casi cuadradas: en 4:3 se cortaría el espaldar o el piecero. */
   .tarjeta__media[data-media='bases-cama'] {
     aspect-ratio: 10 / 9;
+  }
+  /* Los tocadores son altos (fotos 3:4): en 4:3 se perdía el espejo o los cajones. */
+  .tarjeta__media[data-media='tocadores'] {
+    aspect-ratio: 4 / 5;
   }
   .tarjeta__ver {
     display: block;
@@ -208,6 +213,11 @@ const etiqueta = (p.etiquetas ?? []).map((e) => ETIQUETAS[e]).join(' · ');
   .tarjeta__precio {
     font: 600 1.1875rem/1 var(--font-texto);
     letter-spacing: 0.01em;
+  }
+  .tarjeta__precio--consulta {
+    font-weight: 400;
+    font-size: 0.9375rem;
+    color: var(--gris-tinta);
   }
   .tarjeta__desde {
     margin-right: 4px;

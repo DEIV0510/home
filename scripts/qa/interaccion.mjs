@@ -117,6 +117,16 @@ for (const [nombre, valor] of BRIEF) {
 prueba(new Set(tarjetas.map((t) => t.id)).size === tarjetas.length, 'hay productos duplicados');
 prueba(tarjetas.filter((t) => t.cat === 'sofas-cama').length === 2, 'sofás cama ≠ 2');
 prueba(!tarjetas.some((t) => /sala-l-baul-.*sofa-cama/.test(t.id)), 'quedó un combo de sala y sofá cama (los quitó el cliente)');
+// Comedores y tocadores: sin precio, con foto, y el mensaje sin cifra.
+for (const [cat, n] of [['comedores', 14], ['tocadores', 17]]) {
+  const l = tarjetas.filter((t) => t.cat === cat);
+  prueba(l.length === n, `${cat}: hay ${l.length}, deben ser ${n}`);
+  prueba(l.every((t) => t.precio === 'Precio por WhatsApp'), `${cat}: alguno muestra precio`);
+  prueba(l.every((t) => t.tipo === 'tarjeta'), `${cat}: alguno quedó sin foto`);
+  prueba(l.every((t) => !/\$/.test(textoWa(t.quiero))), `${cat}: un mensaje lleva cifra`);
+}
+const macizo = tarjetas.find((t) => t.id === 'comedor-macizo');
+prueba(macizo && textoWa(macizo.quiero) === 'Hola, estoy interesado en el Comedor macizo (Vidrio de 8 mm) de HOME PREMIUM. ¿Me pueden brindar más información y disponibilidad?', `mensaje del Comedor macizo: ${macizo && textoWa(macizo.quiero)}`);
 // Bases cama: los 13 modelos con sus tres precios, a la vista sin tocar nada.
 const camas = await page.$$eval('[data-producto][data-cat="bases-cama"]', (els) =>
   els.map((e) => ({
@@ -138,7 +148,7 @@ for (const [nombre, ...valores] of CAMAS) {
 for (const p of PRODUCTOS) {
   const t = tarjetas.find((x) => x.id === p.id);
   if (!t) continue;
-  const esperado = mensajeQuiero({ articulo: p.articulo, nombre: p.nombre, precio: precio(p.precio), desde: Boolean(p.medidas) });
+  const esperado = mensajeQuiero({ articulo: p.articulo, nombre: p.nombre, detalle: p.detalle, precio: p.precio === null ? null : precio(p.precio), desde: Boolean(p.medidas) });
   prueba(textoWa(t.quiero) === esperado, `mensaje «Quiero este» de ${p.nombre}: ${textoWa(t.quiero)}`);
 }
 // Mensaje del brief, literal.
@@ -165,13 +175,15 @@ prueba((await page.textContent('#instagram')).includes('Visitar Instagram') || (
 // ── 3. Filtros ──────────────────────────────────────────────────────────────────────────
 const contarTarjetas = () => page.$$eval('[data-producto]', (els) => els.filter((e) => !e.hidden && !e.closest('[hidden]')).length);
 const ESPERA = {
-  todo: PRODUCTOS.length + 1 + 2,
+  todo: PRODUCTOS.length + 1,
   salas: 26,
   compacta: PRODUCTOS.filter((p) => p.etiquetas?.includes('compacta')).length,
   'en-l': PRODUCTOS.filter((p) => p.etiquetas?.includes('en-l')).length,
   'sofas-cama': 2,
   colchones: 1,
   'bases-cama': 13,
+  comedores: 14,
+  tocadores: 17,
 };
 for (const [f, n] of Object.entries(ESPERA)) {
   await page.click(`[data-filtro="${f}"]`);
@@ -195,7 +207,9 @@ for (const [q, esperado] of [
   ['pillow', ['Colchón Premium Pillow doble']],
   ['luces led', ['Base cama capitoneada con luces LED', 'Base cama trenzada con luces LED y espejo']],
   ['triangulo', ['Base cama triángulo']],
-  ['comedor', ['comedores']],
+  ['comedor', PRODUCTOS.filter((p) => p.categoria === 'comedores').map((p) => p.nombre)],
+  ['sandblast', ['Tocador Hollywood sandblasteado', 'Tocador Hollywood sandblasteado', 'Torre Hollywood sandblasteada']],
+  ['repisa', ['Repisa sin cajones', 'Repisa con cajones', 'Tocador Hollywood con repisa', 'Tocador Hollywood con repisa', 'Tocador Hollywood con repisa y espejo corredizo']],
 ]) {
   await page.fill('[data-buscar-input]', q);
   await page.waitForTimeout(350);

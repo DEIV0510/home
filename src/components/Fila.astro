@@ -5,7 +5,7 @@
 // solo a ser tarjeta (Catalogo.astro decide según src/data/fotos.json).
 import Icono from './Icono.astro';
 import type { Producto } from '../data/catalogo';
-import { precio, normalizar } from '../lib/formato';
+import { precio, normalizar, SIN_PRECIO } from '../lib/formato';
 import { LINEA_PRINCIPAL } from '../lib/empresa';
 import { wa, mensajeQuiero, mensajeConsulta } from '../lib/mensajes';
 
@@ -14,7 +14,7 @@ interface Props {
   orden: number;
 }
 const { p, orden } = Astro.props;
-const datos = { articulo: p.articulo, nombre: p.nombre, precio: precio(p.precio), desde: Boolean(p.medidas) };
+const datos = { articulo: p.articulo, nombre: p.nombre, detalle: p.detalle, precio: p.precio === null ? null : precio(p.precio), desde: Boolean(p.medidas) };
 const quiero = mensajeQuiero(datos);
 const fotos = mensajeConsulta(datos, false);
 const ETIQUETAS = { compacta: 'Compacta', 'en-l': 'En L' } as const;
@@ -29,17 +29,17 @@ const etiqueta = (p.etiquetas ?? []).map((e) => ETIQUETAS[e]).join(' · ');
   data-cat={p.categoria}
   data-etiquetas={(p.etiquetas ?? []).join(' ')}
   data-buscar={normalizar(`${p.nombre} ${etiqueta}`)}
-  data-precio={p.precio}
+  data-precio={p.precio ?? 0}
   data-orden={orden}
   data-foto="0"
   data-nombre={p.nombre}
   data-articulo={p.articulo}
 >
-  <a class="fila__quiero" href={wa(LINEA_PRINCIPAL.internacional, quiero)} target="_blank" rel="noopener" data-quiero aria-label={`Quiero ${p.articulo} ${p.nombre}, ${precio(p.precio)}: escribir por WhatsApp`}>
+  <a class="fila__quiero" href={wa(LINEA_PRINCIPAL.internacional, quiero)} target="_blank" rel="noopener" data-quiero aria-label={`Quiero ${p.articulo} ${p.nombre}, ${p.precio === null ? SIN_PRECIO.toLowerCase() : precio(p.precio)}: escribir por WhatsApp`}>
     <span class="fila__nombre">{p.nombre}</span>
     <span class="fila__puntos" aria-hidden="true"></span>
     <span class="fila__precio cifra">
-      {p.medidas && 'Desde '}<span data-precio-texto>{precio(p.precio)}</span>
+      {p.medidas && 'Desde '}<span data-precio-texto>{p.precio === null ? SIN_PRECIO : precio(p.precio)}</span>
     </span>
     <span class="fila__accion" aria-hidden="true">
       <span class="fila__accion-texto">Quiero este</span>

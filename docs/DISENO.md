@@ -41,3 +41,5 @@ WhatsApp.
 - Bases cama: los tres anchos con su precio en la tarjeta; al elegir uno cambian el precio y el
   mensaje.
 - Colchón: tarjeta especial con precio, medida, alto, garantía, envío gratis y sus fotos en el visor.
+- Comedores y tocadores: «Precio por WhatsApp» en la tarjeta y mensaje sin cifra. Tarjeta de
+  tocador en 4:5 (son altos); la de bases cama en 10:9 y las demás en 4:3.

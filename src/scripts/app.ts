@@ -361,7 +361,7 @@ if (catalogo) {
       const ok = coincide(el) && palabras.every((p) => (el.dataset.buscar ?? '').includes(p));
       el.hidden = !ok;
       if (ok) visibles++;
-      if (ok && Number(el.dataset.precio) > 0) n++;
+      if (ok) n++;
     }
     const filtrado = estado.filtro !== 'todo' || Boolean(estado.q);
     for (const g of grupos) {

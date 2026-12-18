@@ -3,22 +3,19 @@
 // armado (sin JS se ve todo y todos los botones funcionan).
 // Cada colección: carrusel con los que tienen foto + carta de precios con los demás
 // (Coleccion.astro). Orden por defecto: menor precio.
-import Coleccion from './Coleccion.astro';
-import Colchon from './Colchon.astro';
+import Grupo from './Grupo.astro';
 import Icono from './Icono.astro';
 import { PRODUCTOS, CATEGORIAS, type CategoriaId, type Producto } from '../data/catalogo';
-import { precio } from '../lib/formato';
 import { LINEA_PRINCIPAL } from '../lib/empresa';
 import { wa, MENSAJES } from '../lib/mensajes';
 
 const porPrecio = (lista: Producto[]) =>
   lista
     .map((p, i) => ({ p, i }))
-    .sort((a, b) => a.p.precio - b.p.precio || a.i - b.i)
+    .sort((a, b) => (a.p.precio ?? Infinity) - (b.p.precio ?? Infinity) || a.i - b.i)
     .map(({ p }) => p);
 const de = (id: CategoriaId) => porPrecio(PRODUCTOS.filter((p) => p.categoria === id));
 const nombreCat = (id: CategoriaId) => CATEGORIAS.find((c) => c.id === id)!.nombre;
-const resumen = (lista: Producto[]) => `${modelos(lista.length)} · desde ${precio(Math.min(...lista.map((p) => p.precio)))}`;
 
 const salas = de('salas');
 const total = PRODUCTOS.length + 1; // + el colchón
@@ -30,17 +27,24 @@ const FILTROS = [
   { id: 'sofas-cama', texto: 'Sofás cama', n: de('sofas-cama').length },
   { id: 'colchones', texto: 'Colchones', n: 1 },
   { id: 'bases-cama', texto: 'Bases cama', n: de('bases-cama').length },
+  { id: 'comedores', texto: 'Comedores', n: de('comedores').length },
+  { id: 'tocadores', texto: 'Tocadores', n: de('tocadores').length },
 ];
-/** `nota`: va junto al «desde $…» del grupo. */
-const GRUPOS: { id: CategoriaId; nota?: string }[] = [
-  { id: 'salas' },
-  { id: 'sofas-cama' },
-  { id: 'colchones' },
-  { id: 'bases-cama', nota: 'según el ancho' },
-];
-const OTROS: CategoriaId[] = ['comedores', 'tocadores'];
-const modelos = (n: number) => `${n} ${n === 1 ? 'modelo' : 'modelos'}`;
+/** `nota`: va junto al resumen del grupo. Comedores y tocadores van juntos bajo «Otros
+ *  muebles» (el ancla del menú del brief). */
+type Def = { id: CategoriaId; nota?: string };
+const PRINCIPALES: Def[] = [{ id: 'salas' }, { id: 'sofas-cama' }, { id: 'colchones' }, { id: 'bases-cama', nota: 'según el ancho' }];
+const OTROS: Def[] = [{ id: 'comedores', nota: '4 o 6 puestos' }, { id: 'tocadores' }];
 let orden = 0;
+const armar = (defs: Def[]) =>
+  defs.map((g) => {
+    const lista = g.id === 'colchones' ? [] : de(g.id);
+    const inicio = orden;
+    orden += lista.length;
+    return { ...g, nombre: nombreCat(g.id), lista, inicio };
+  });
+const principales = armar(PRINCIPALES);
+const otros = armar(OTROS).filter((g) => g.lista.length);
 ---
 
 <section id="catalogo" class="catalogo" aria-labelledby="catalogo-titulo" data-catalogo>
@@ -90,57 +94,16 @@ let orden = 0;
     <div class="contenedor">
       <p class="catalogo__resultado" aria-live="polite" data-resultado>{total} productos</p>
 
+      {principales.map((g) => <Grupo {...g} />)}
       {
-        GRUPOS.map((g) => {
-          const lista = g.id === 'colchones' ? [] : de(g.id);
-          const inicio = orden;
-          orden += lista.length;
-          return (
-            <section id={g.id} class="grupo" data-grupo={g.id} aria-labelledby={`grupo-${g.id}`}>
-              <div class="grupo__cab">
-                <h3 id={`grupo-${g.id}`} class="titular grupo__titulo">
-                  {nombreCat(g.id)}
-                </h3>
-                <span class="grupo__n cifra" data-grupo-n>
-                  {g.id === 'colchones' ? '1.40 × 1.90 m' : [resumen(lista), g.nota].filter(Boolean).join(', ')}
-                </span>
-              </div>
-              {g.id === 'colchones' ? <Colchon /> : <Coleccion lista={lista} nombre={nombreCat(g.id)} inicio={inicio} />}
-            </section>
-          );
-        })
+        otros.length > 0 && (
+          <div id="otros-muebles" class="otros-muebles">
+            {otros.map((g) => (
+              <Grupo {...g} />
+            ))}
+          </div>
+        )
       }
-
-      <section id="otros-muebles" class="grupo" data-grupo="otros" aria-labelledby="grupo-otros">
-        <div class="grupo__cab">
-          <h3 id="grupo-otros" class="titular grupo__titulo">Otros muebles</h3>
-        </div>
-        <div class="otros">
-          {
-            OTROS.map((id) => {
-              const lista = de(id);
-              const mensaje = MENSAJES[id as 'comedores' | 'tocadores'];
-              const inicio = orden;
-              orden += lista.length || 1;
-              return lista.length ? (
-                <div id={id} class="otros__grupo" data-grupo={id}>
-                  <h4 class="titular otro__nombre">{nombreCat(id)}</h4>
-                  <Coleccion lista={lista} nombre={nombreCat(id)} inicio={inicio} />
-                </div>
-              ) : (
-                <article id={id} class="otro revela" data-producto data-id={id} data-cat={id} data-buscar={`${id} ${id.slice(0, -2)}`} data-precio="0" data-orden={inicio}>
-                  <h4 class="titular otro__nombre">{nombreCat(id)}</h4>
-                  <p class="otro__texto">Pregunta por los modelos y precios disponibles.</p>
-                  <a class="btn btn--tinta" href={wa(LINEA_PRINCIPAL.internacional, mensaje)} target="_blank" rel="noopener" data-lineas data-mensaje={mensaje}>
-                    <Icono nombre="whatsapp" />
-                    <span>Ver modelos</span>
-                  </a>
-                </article>
-              );
-            })
-          }
-        </div>
-      </section>
 
       <div class="vacio" data-vacio hidden>
         <p class="titular vacio__titulo">No encontramos «<span data-vacio-q></span>»</p>
@@ -332,27 +295,6 @@ let orden = 0;
     font-size: 0.875rem;
     color: var(--gris-tinta);
   }
-  .grupo {
-    margin-top: 28px;
-    scroll-margin-top: calc(var(--cab-h) + var(--barra-h) + 12px);
-  }
-  .grupo + .grupo {
-    margin-top: clamp(56px, 8vw, 96px);
-  }
-  .grupo__cab {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 4px 18px;
-    margin-bottom: clamp(20px, 3vw, 32px);
-  }
-  .grupo__titulo {
-    font-size: clamp(2.25rem, 6vw, 3.75rem);
-  }
-  .grupo__n {
-    color: var(--gris-tinta);
-    font-size: 0.9375rem;
-  }
   @media (min-width: 1024px) {
     .catalogo__cab-fila {
       grid-template-columns: 1fr minmax(380px, 460px);
@@ -360,36 +302,14 @@ let orden = 0;
     }
   }
 
-  .otros {
-    display: grid;
-    gap: 12px;
-  }
-  .otro {
-    display: grid;
-    gap: 12px;
-    justify-items: start;
-    padding: 28px 24px;
-    background: var(--blanco);
-    border: 1px solid var(--linea);
+  /* Comedores y tocadores: el menú llega aquí («Otros muebles»). Sin grupos visibles (por un
+     filtro), no deja hueco. */
+  .otros-muebles {
+    margin-top: calc(clamp(56px, 8vw, 96px) - 28px);
     scroll-margin-top: calc(var(--cab-h) + var(--barra-h) + 12px);
   }
-  .otro__nombre {
-    font-size: clamp(1.75rem, 4vw, 2.5rem);
-  }
-  .otro__texto {
-    color: var(--gris-tinta);
-  }
-  .otro .btn {
-    margin-top: 6px;
-  }
-  @media (min-width: 768px) {
-    .otros {
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-    }
-    .otro {
-      padding: 40px 36px;
-    }
+  .otros-muebles:not(:has(> :not([hidden]))) {
+    display: none;
   }
 
   .vacio {

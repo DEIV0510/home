@@ -19,7 +19,11 @@
 - [ ] **Muestrarios de telas** (`_material-cliente/extraido/muestrario-telas-*.jpg`): se pueden
       mostrar como «Telas y colores» si el cliente lo quiere.
 - [ ] Nombre: la foto dice «Sala Charlestone»; el brief, «Sala Charleston» (se dejó el del brief).
-- [ ] **Comedores y tocadores**: modelos, fotos y precios.
+- [ ] **Comedores y tocadores** (agregados el 2026-12-18, sin precio a pedido del cliente: 14 y 17
+      modelos de sus PDF). Los PDF son de otra tienda («Muebles El Punto J.A»): no se usaron su
+      nombre, direcciones ni las fotos con su letrero. Confirmar que HOME PREMIUM fabrica o vende
+      esos modelos, y si hay fotos propias para reemplazar las del PDF. Fuera: el tocador
+      «Hollywood Hello Kitty» (personaje con marca registrada) y las páginas sin título.
 - [ ] **Promoción «¡Gira y gana!»** (diapositiva 3 del catálogo de salas: descuentos de hasta
       $100.000). No se publicó: la pieza aún dice «AQUÍ VA EL LOGO» y no hay condiciones.
 - [ ] **Datos legales** para la política de privacidad: razón social, NIT, correo de contacto.
@@ -44,5 +48,8 @@
 - «Quiero este» va directo a la Línea 1; «Consultar» y el botón flotante dejan elegir línea
   (`LINEA_PRINCIPAL` en `src/lib/empresa.ts`).
 - Portada: Sala Múnich (pedida por el cliente el 2026-12-01) y Sala cubo grande (foto 2), en
-  `src/lib/seleccion.ts`. Colecciones: solo las que tienen foto van como mosaico; comedores y
-  tocadores, en una franja con consulta por WhatsApp hasta tener fotos.
+  `src/lib/seleccion.ts`. Colecciones: seis mosaicos (salas, sofás cama, colchones, bases cama,
+  comedores y tocadores).
+- Comedores y tocadores van sin precio (pedido del cliente, 2026-12-18): la tarjeta dice «Precio por
+  WhatsApp» y el mensaje no lleva cifra; el detalle (medida o vidrio) distingue modelos de igual
+  nombre. Van bajo «Otros muebles» del menú.

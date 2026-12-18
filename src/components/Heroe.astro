@@ -8,7 +8,10 @@ import Foto from './Foto.astro';
 import Icono from './Icono.astro';
 import { fotosDe } from '../lib/fotos';
 import { PRODUCTOS } from '../data/catalogo';
-import { precio } from '../lib/formato';
+import { precio as formato } from '../lib/formato';
+
+// La portada solo muestra salas, que siempre tienen precio.
+const precio = (valor: number | null) => (valor === null ? '' : formato(valor));
 import { LINEA_PRINCIPAL } from '../lib/empresa';
 import { wa, MENSAJES } from '../lib/mensajes';
 import { HEROE } from '../lib/seleccion';

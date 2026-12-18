@@ -1,0 +1,57 @@
+---
+// Un grupo del catálogo: título, resumen («13 modelos · desde $680.000») y su colección (o el
+// colchón destacado). app.ts cambia el resumen por la cuenta de modelos al filtrar.
+import Coleccion from './Coleccion.astro';
+import Colchon from './Colchon.astro';
+import type { Producto } from '../data/catalogo';
+import { precio } from '../lib/formato';
+
+interface Props {
+  id: string;
+  nombre: string;
+  lista: Producto[];
+  /** Primer número de orden (sigue la cuenta del catálogo completo). */
+  inicio: number;
+  /** Va después del resumen: «según el ancho», «4 o 6 puestos». */
+  nota?: string;
+}
+const { id, nombre, lista, inicio, nota } = Astro.props;
+const modelos = (n: number) => `${n} ${n === 1 ? 'modelo' : 'modelos'}`;
+const precios = lista.flatMap((p) => (p.precio === null ? [] : [p.precio]));
+let resumen = modelos(lista.length);
+if (id === 'colchones') resumen = '1.40 × 1.90 m';
+else if (precios.length) resumen += ` · desde ${precio(Math.min(...precios))}${nota ? `, ${nota}` : ''}`;
+else if (nota) resumen += ` · ${nota}`;
+---
+
+<section id={id} class="grupo" data-grupo={id} aria-labelledby={`grupo-${id}`}>
+  <div class="grupo__cab">
+    <h3 id={`grupo-${id}`} class="titular grupo__titulo">{nombre}</h3>
+    <span class="grupo__n cifra" data-grupo-n>{resumen}</span>
+  </div>
+  {id === 'colchones' ? <Colchon /> : <Coleccion lista={lista} nombre={nombre} inicio={inicio} />}
+</section>
+
+<style>
+  .grupo {
+    margin-top: 28px;
+    scroll-margin-top: calc(var(--cab-h) + var(--barra-h) + 12px);
+  }
+  .grupo + .grupo {
+    margin-top: clamp(56px, 8vw, 96px);
+  }
+  .grupo__cab {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 18px;
+    margin-bottom: clamp(20px, 3vw, 32px);
+  }
+  .grupo__titulo {
+    font-size: clamp(2.25rem, 6vw, 3.75rem);
+  }
+  .grupo__n {
+    color: var(--gris-tinta);
+    font-size: 0.9375rem;
+  }
+</style>

@@ -30,9 +30,11 @@ producto pasa solo de la carta al carrusel de fotos.
 `scripts/extraer-pptx.py` sacó las fotos de los catálogos en PowerPoint y
 `scripts/registrar-whatsapp-2026-11-26.py` ordenó el lote de WhatsApp
 (`_material-cliente/`, no se suben al repositorio). La relación diapositiva → producto, con la huella
-de cada archivo, está en [assets/ORIGEN.md](../assets/ORIGEN.md).
+de cada archivo, está en [assets/ORIGEN.md](../assets/ORIGEN.md). Las de comedores y tocadores salen
+de los PDF del 2026-12-18 con `scripts/fotos-pdf-2026-12-18.mjs` (necesita `pdfimages` de poppler):
+[assets/ORIGEN-PDF-2026-12-18.md](../assets/ORIGEN-PDF-2026-12-18.md).
 
-## Estado (2026-12-15)
+## Estado (2026-12-18)
 
 Las **26 salas**, los 2 sofás cama, el colchón y las **13 bases cama** tienen foto. Las 16 salas que faltaban y 6 fotos
 de colchón llegaron por WhatsApp el 2026-11-26 ([assets/ORIGEN-WHATSAPP-2026-11-26.md](../assets/ORIGEN-WHATSAPP-2026-11-26.md));
@@ -45,6 +47,8 @@ no cortar el nombre. El visor siempre muestra la foto completa.
 Material que llegó y no está en el sitio (en `_material-cliente/`): un diseño nuevo sin nombre
 («¡Nuevo diseño!», 1.299.000) y dos muestrarios de telas.
 
-Comedores y tocadores no tienen productos todavía: su sección invita a pedir los modelos por
-WhatsApp. Para publicarlos, agregarlos en `src/data/catalogo.ts` (categoría `comedores` o
-`tocadores`) y sus fotos en `assets/comedores/` o `assets/tocadores/`.
+Los **14 comedores** y los **17 tocadores** tienen foto (48 en total), sacadas de los PDF del cliente.
+Los recortes del PDF (mueble sin fondo) van sobre el marfil del sitio; a las fotos de celular se les
+quitó la marca de la cámara, y a dos, un letrero con teléfono o un mueble infantil con personajes al
+fondo. Se dejaron fuera las fotos con el letrero o el crédito de la otra tienda. Son fotos de baja
+resolución (≈600–1200 px): si el cliente manda fotos propias, reemplazarlas con el mismo id.

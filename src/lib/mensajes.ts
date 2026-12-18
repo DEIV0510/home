@@ -10,16 +10,21 @@ export const wa = (internacional: string, mensaje: string) => `https://wa.me/${i
 export interface DatosMensaje {
   articulo: 'la' | 'el';
   nombre: string;
-  /** Precio ya formateado ($1.299.999). */
-  precio: string;
+  /** Precio ya formateado ($1.299.999); `null` si se cotiza por WhatsApp. */
+  precio: string | null;
+  /** Dato corto que distingue el modelo («80 × 170 cm»). */
+  detalle?: string;
   /** Ancho elegido en cm (bases cama). */
   medida?: number;
   /** Con varias medidas y ninguna elegida: el precio es «desde». */
   desde?: boolean;
 }
 
-const pieza = (d: DatosMensaje) =>
-  d.desde ? `${d.articulo} ${d.nombre} (desde ${d.precio})` : `${d.articulo} ${d.nombre}${d.medida ? ` (${d.medida} cm)` : ''} de ${d.precio}`;
+const pieza = (d: DatosMensaje) => {
+  const nombre = `${d.articulo} ${d.nombre}${d.detalle ? ` (${d.detalle})` : ''}`;
+  if (d.precio === null) return nombre;
+  return d.desde ? `${nombre} (desde ${d.precio})` : `${nombre}${d.medida ? ` (${d.medida} cm)` : ''} de ${d.precio}`;
+};
 
 /** «QUIERO ESTE» — el texto del brief. */
 export const mensajeQuiero = (d: DatosMensaje) =>

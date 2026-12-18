@@ -4,7 +4,7 @@
 import Icono from './Icono.astro';
 import { PRODUCTOS } from '../data/catalogo';
 
-const conPrecio = PRODUCTOS.length + 1;
+const conPrecio = PRODUCTOS.filter((p) => p.precio !== null).length + 1;
 const PUNTOS = [
   { icono: 'fabrica', titulo: 'Somos fabricantes', texto: 'Fabricamos los muebles que vendemos.' },
   { icono: 'disenos', titulo: 'Variedad de diseños', texto: `${conPrecio} modelos con precio publicado.` },
