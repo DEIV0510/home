@@ -35,6 +35,7 @@ const FILTROS = [
 type Def = { id: CategoriaId; nota?: string };
 const PRINCIPALES: Def[] = [{ id: 'salas' }, { id: 'sofas-cama' }, { id: 'colchones' }, { id: 'bases-cama', nota: 'según el ancho' }];
 const OTROS: Def[] = [{ id: 'comedores', nota: '4 o 6 puestos' }, { id: 'tocadores' }];
+const OTROS_IDS = new Set<string>(OTROS.map((g) => g.id));
 let orden = 0;
 const armar = (defs: Def[]) =>
   defs.map((g) => {
@@ -79,13 +80,24 @@ const otros = armar(OTROS).filter((g) => g.lista.length);
     <div class="contenedor barra__fila">
       <div class="barra__chips" role="group" aria-label="Filtrar catálogo" data-chips>
         {
-          FILTROS.map((f) => (
+          FILTROS.filter((f) => !OTROS_IDS.has(f.id)).map((f) => (
             <button type="button" class="chip" aria-pressed={f.id === 'todo' ? 'true' : 'false'} data-filtro={f.id}>
               {f.texto}
               <span class="chip__n cifra">{f.n}</span>
             </button>
           ))
         }
+        {/* «Otros muebles» van pegados: si no caben en la línea, bajan los dos juntos. */}
+        <span class="barra__par">
+          {
+            FILTROS.filter((f) => OTROS_IDS.has(f.id)).map((f) => (
+              <button type="button" class="chip" aria-pressed="false" data-filtro={f.id}>
+                {f.texto}
+                <span class="chip__n cifra">{f.n}</span>
+              </button>
+            ))
+          }
+        </span>
       </div>
     </div>
   </div>
@@ -240,6 +252,11 @@ const otros = armar(OTROS).filter((g) => g.lista.length);
   }
   .barra__chips.is-final {
     mask-image: none;
+  }
+  .barra__par {
+    display: flex;
+    flex: none;
+    gap: 6px;
   }
   .chip {
     position: relative;
